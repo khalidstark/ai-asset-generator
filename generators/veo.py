@@ -1,0 +1,101 @@
+"""
+Google Veo 2 video generator — generates animations from first frame image + prompt.
+
+Uses the same google-genai SDK and API key as the Gemini image generator.
+Replaces Kling AI in the pipeline.
+"""
+import os
+import time
+import tempfile
+import logging
+from google import genai
+from google.genai import types
+from config import GEMINI_API_KEY
+
+log = logging.getLogger("asset_generator")
+
+_client = None
+
+POLL_INTERVAL = 15       # seconds between polling
+MAX_WAIT = 600           # max seconds to wait (video gen can take a few min)
+
+
+def get_client() -> genai.Client:
+    global _client
+    if _client is None:
+        _client = genai.Client(api_key=GEMINI_API_KEY)
+    return _client
+
+
+def generate_animation(
+    first_frame_bytes: bytes,
+    last_frame_bytes: bytes,
+    motion_description: str,
+    duration: str = "5",
+) -> bytes:
+    """
+    Generate a video from a first-frame image + motion prompt using Veo 2.
+    Returns video bytes (MP4).
+    """
+    client = get_client()
+
+    # Parse duration to int (Veo 2 supports 5-8 seconds)
+    try:
+        dur = int(float(duration.split()[0]))
+    except (ValueError, IndexError):
+        dur = 5
+    dur = max(5, min(8, dur))  # clamp to 5-8
+
+    # Build the reference image from raw bytes
+    image = types.Image(image_bytes=first_frame_bytes, mime_type="image/png")
+
+    log.info(f"    Submitting to Veo 2 (duration={dur}s)...")
+
+    operation = client.models.generate_videos(
+        model="veo-2.0-generate-001",
+        prompt=motion_description[:2500],
+        image=image,
+        config=types.GenerateVideosConfig(
+            aspect_ratio="16:9",
+            number_of_videos=1,
+            duration_seconds=dur,
+            person_generation="allow_adult",
+        ),
+    )
+
+    # Poll until done
+    elapsed = 0
+    while not operation.done:
+        time.sleep(POLL_INTERVAL)
+        elapsed += POLL_INTERVAL
+        if elapsed > MAX_WAIT:
+            raise TimeoutError(f"Veo 2 task timed out after {MAX_WAIT}s")
+        operation = client.operations.get(operation)
+        log.info(f"    Veo 2: polling ({elapsed}s elapsed)")
+
+    # Debug: log what we got back
+    log.info(f"    Veo 2: operation done. response={operation.response}, result={operation.result}")
+
+    # Check for errors — response can be None if content was filtered
+    resp = operation.response or operation.result
+    if resp is None:
+        # Try to get error info
+        error_msg = getattr(operation, 'error', None) or "Unknown error — response is None (possibly content filtered)"
+        raise RuntimeError(f"Veo 2 failed: {error_msg}")
+
+    generated_videos = getattr(resp, 'generated_videos', None)
+    if not generated_videos:
+        raise RuntimeError(f"Veo 2 returned no videos. Response: {resp}")
+
+    generated_video = generated_videos[0]
+    client.files.download(file=generated_video.video)
+
+    # Save to temp and read back as bytes
+    tmp_path = os.path.join(tempfile.gettempdir(), "veo_temp.mp4")
+    generated_video.video.save(tmp_path)
+    with open(tmp_path, "rb") as f:
+        video_bytes = f.read()
+    os.remove(tmp_path)
+
+    log.info(f"    Veo 2: complete ({elapsed}s total, {len(video_bytes)} bytes)")
+    return video_bytes
