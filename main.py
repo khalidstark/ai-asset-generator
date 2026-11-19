@@ -32,7 +32,6 @@ from file_manager import (
     get_save_path,
     get_frame_path,
     save_image,
-    save_video,
 )
 # Lazy imports — these need pip packages, so defer until actually generating
 _gemini = None
@@ -284,7 +283,7 @@ def show_status(assets: list[dict], tracker: ProgressTracker):
     print(f"Output dir:       {config.OUTPUT_DIR}")
 
     if summary["failed"] > 0:
-        print(f"\nFailed assets:")
+        print("\nFailed assets:")
         for aid, info in tracker.data.get("failed", {}).items():
             print(f"  {aid}: {info['error'][:80]}")
 

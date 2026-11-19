@@ -5,13 +5,11 @@ Uses Kling AI's API for image-to-video generation.
 API docs: https://docs.qingque.cn/d/home/eZQB2yS1ROmGrCEu9413Y5k0g
 """
 import time
-import json
 import base64
 import requests
 from config import (
     KLING_ACCESS_KEY,
     KLING_SECRET_KEY,
-    KLING_DELAY_SECONDS,
     KLING_POLL_INTERVAL,
     KLING_MAX_WAIT,
 )
