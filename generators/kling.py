@@ -7,10 +7,7 @@ API docs: https://docs.qingque.cn/d/home/eZQB2yS1ROmGrCEu9413Y5k0g
 import time
 import json
 import base64
-import hashlib
-import hmac
 import requests
-from datetime import datetime
 from config import (
     KLING_ACCESS_KEY,
     KLING_SECRET_KEY,

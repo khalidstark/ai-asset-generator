@@ -20,7 +20,6 @@ import os
 import time
 import argparse
 import logging
-from datetime import datetime
 
 # Add parent dir to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
