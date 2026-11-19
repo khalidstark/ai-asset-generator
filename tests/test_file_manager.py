@@ -1,11 +1,12 @@
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import config
-from file_manager import get_file_extension, get_save_path
+from file_manager import get_file_extension, get_save_path, save_image
 
 
 class OutputFolderTest(unittest.TestCase):
@@ -38,6 +39,16 @@ class FileExtensionTest(unittest.TestCase):
         path = get_save_path({"id": "UI-BTN01", "format": "PNG-32"})
         self.assertEqual(os.path.basename(path), "UI-BTN01.png")
         self.assertIn("section4_ui", path)
+
+
+class SaveImageTest(unittest.TestCase):
+    def test_creates_missing_parent_directories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "a", "b", "img.png")
+            result = save_image(b"\x89PNG", target)
+            self.assertEqual(result, target)
+            with open(target, "rb") as f:
+                self.assertEqual(f.read(), b"\x89PNG")
 
 
 if __name__ == "__main__":
