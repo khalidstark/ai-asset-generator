@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import config
-from file_manager import get_file_extension, get_save_path, save_image
+from file_manager import get_file_extension, get_frame_path, get_save_path, save_image, save_video
 
 
 class OutputFolderTest(unittest.TestCase):
@@ -49,6 +49,29 @@ class SaveImageTest(unittest.TestCase):
             self.assertEqual(result, target)
             with open(target, "rb") as f:
                 self.assertEqual(f.read(), b"\x89PNG")
+
+
+class SaveVideoTest(unittest.TestCase):
+    def test_creates_missing_parent_directories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "v", "clip.mp4")
+            self.assertEqual(save_video(b"mp4data", target), target)
+            with open(target, "rb") as f:
+                self.assertEqual(f.read(), b"mp4data")
+
+
+class FramePathTest(unittest.TestCase):
+    def test_frame_path_is_inside_frames_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original = config.OUTPUT_DIR
+            try:
+                config.OUTPUT_DIR = tmp
+                path = get_frame_path({"id": "CHR-A01"}, "first")
+            finally:
+                config.OUTPUT_DIR = original
+            self.assertEqual(os.path.basename(path), "CHR-A01_first.png")
+            self.assertEqual(os.path.basename(os.path.dirname(path)), "frames")
+            self.assertTrue(os.path.isdir(os.path.dirname(path)))
 
 
 if __name__ == "__main__":
