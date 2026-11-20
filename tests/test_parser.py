@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from parser import extract_backtick_content, parse_md_file
+from parser import extract_backtick_content, parse_animation_blocks, parse_md_file, parse_vfx_blocks
 
 SAMPLE = """## Section 1: Character Art
 ### Portraits
@@ -50,6 +50,41 @@ class ParseMdFileTest(unittest.TestCase):
         self.assertEqual(first["type"], "static")
         self.assertEqual(first["subsection"], "Portraits")
         self.assertNotIn("_end_line", first)
+
+
+class ParseVfxBlocksTest(unittest.TestCase):
+    def test_variants_get_suffixed_ids(self):
+        content = "\n".join([
+            "**VFX-01** | Gemini | PNG | PNG",
+            "**Visual Description:** sparkle burst",
+            "**REFERENCE IMAGE PROMPT (Scarer):** `purple sparks`",
+            "**REFERENCE IMAGE PROMPT (Laugher):** `yellow sparks`",
+            "**NEGATIVE:** `text`",
+        ])
+        assets = parse_vfx_blocks(content, "")
+        self.assertEqual([a["id"] for a in assets], ["VFX-01-SCARER", "VFX-01-LAUGHER"])
+        self.assertEqual(assets[1]["prompt"], "yellow sparks")
+        self.assertEqual(assets[0]["negative"], "text")
+
+    def test_single_prompt_keeps_plain_id(self):
+        content = "**VFX-02** | Gemini | PNG | PNG\n**REFERENCE IMAGE PROMPT:** `smoke`"
+        assets = parse_vfx_blocks(content, "")
+        self.assertEqual([a["id"] for a in assets], ["VFX-02"])
+
+
+class ParseAnimationBlocksTest(unittest.TestCase):
+    def test_requires_both_frames(self):
+        header = "**CHR-A01** | Kling | 256x256 | GIF Animation"
+        only_first = header + "\n**FIRST FRAME:** `start`"
+        self.assertEqual(parse_animation_blocks(only_first), [])
+
+        both = only_first + "\n**LAST FRAME:** `end`\n**Duration:** 2s"
+        assets = parse_animation_blocks(both)
+        self.assertEqual(len(assets), 1)
+        self.assertEqual(assets[0]["type"], "animation")
+        self.assertEqual(assets[0]["resolution"], "256x256")
+        self.assertEqual(assets[0]["last_frame_prompt"], "end")
+        self.assertEqual(assets[0]["duration"], "2s")
 
 
 if __name__ == "__main__":
