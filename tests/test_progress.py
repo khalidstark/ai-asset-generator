@@ -56,6 +56,15 @@ class ProgressTrackerTest(unittest.TestCase):
         self.assertFalse(tracker.is_failed("B"))
         self.assertTrue(tracker.is_completed("A"))
 
+    def test_summary_counts_completed_and_failed(self):
+        tracker = ProgressTracker(self.path)
+        tracker.mark_completed("A", "a.png")
+        tracker.mark_completed("B", "b.png")
+        tracker.mark_failed("C", "boom", attempt=1)
+        summary = tracker.summary()
+        self.assertEqual(summary["completed"], 2)
+        self.assertEqual(summary["failed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
