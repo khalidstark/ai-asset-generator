@@ -234,7 +234,7 @@ def parse_vfx_blocks(content: str, section: str) -> list[dict]:
                 if lines[j].startswith("## ") and j > i + 2:
                     break
 
-            for idx, (variant, prompt) in enumerate(prompts):
+            for variant, prompt in prompts:
                 suffix = f"-{variant.upper().replace(' ', '_')}" if variant and len(prompts) > 1 else ""
                 vid = f"{asset_id}{suffix}"
                 assets.append({
