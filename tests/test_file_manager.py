@@ -6,7 +6,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import config
-from file_manager import get_file_extension, get_frame_path, get_save_path, save_image, save_video
+import file_manager
+from file_manager import create_full_hierarchy, get_file_extension, get_frame_path, get_save_path, save_image, save_video
 
 
 class OutputFolderTest(unittest.TestCase):
@@ -72,6 +73,20 @@ class FramePathTest(unittest.TestCase):
             self.assertEqual(os.path.basename(path), "CHR-A01_first.png")
             self.assertEqual(os.path.basename(os.path.dirname(path)), "frames")
             self.assertTrue(os.path.isdir(os.path.dirname(path)))
+
+
+class CreateFullHierarchyTest(unittest.TestCase):
+    def test_creates_every_section_folder_and_is_repeatable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original = file_manager.OUTPUT_DIR
+            try:
+                file_manager.OUTPUT_DIR = tmp
+                create_full_hierarchy()
+                create_full_hierarchy()  # second run must not fail
+            finally:
+                file_manager.OUTPUT_DIR = original
+            for sub in ("section1_characters/portraits", "section4_ui/buttons", "other"):
+                self.assertTrue(os.path.isdir(os.path.join(tmp, sub)), sub)
 
 
 if __name__ == "__main__":
