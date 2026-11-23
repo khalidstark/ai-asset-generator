@@ -4,7 +4,14 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from parser import extract_backtick_content, parse_animation_blocks, parse_md_file, parse_vfx_blocks
+from parser import (
+    extract_backtick_content,
+    load_parsed_assets,
+    parse_animation_blocks,
+    parse_md_file,
+    parse_vfx_blocks,
+    save_parsed_assets,
+)
 
 SAMPLE = """## Section 1: Character Art
 ### Portraits
@@ -85,6 +92,17 @@ class ParseAnimationBlocksTest(unittest.TestCase):
         self.assertEqual(assets[0]["resolution"], "256x256")
         self.assertEqual(assets[0]["last_frame_prompt"], "end")
         self.assertEqual(assets[0]["duration"], "2s")
+
+
+class ParsedAssetsFileTests(unittest.TestCase):
+    def test_save_then_load_round_trips_non_ascii_text(self):
+        import tempfile
+
+        assets = [{"id": "c1", "type": "static", "prompt": "قطة \u2014 cat"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "parsed.json")
+            save_parsed_assets(assets, path)
+            self.assertEqual(load_parsed_assets(path), assets)
 
 
 if __name__ == "__main__":
