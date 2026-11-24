@@ -24,8 +24,12 @@ class ProgressTracker:
 
     def _save(self):
         self.data["last_updated"] = datetime.now().isoformat()
-        with open(self.progress_file, "w") as f:
+        # Write to a temp file first so an interruption can't leave a
+        # half-written progress file behind.
+        tmp_file = self.progress_file + ".tmp"
+        with open(tmp_file, "w") as f:
             json.dump(self.data, f, indent=2)
+        os.replace(tmp_file, self.progress_file)
 
     def is_completed(self, asset_id: str) -> bool:
         return asset_id in self.data["completed"]
