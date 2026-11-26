@@ -27,6 +27,15 @@ def get_client() -> genai.Client:
     return _client
 
 
+def _parse_duration(duration: str) -> int:
+    """Parse a duration string like "6" or "6 seconds" into seconds, clamped to Veo 2's 5-8s range."""
+    try:
+        dur = int(float(duration.split()[0]))
+    except (ValueError, IndexError):
+        dur = 5
+    return max(5, min(8, dur))
+
+
 def generate_animation(
     first_frame_bytes: bytes,
     last_frame_bytes: bytes,
@@ -39,12 +48,7 @@ def generate_animation(
     """
     client = get_client()
 
-    # Parse duration to int (Veo 2 supports 5-8 seconds)
-    try:
-        dur = int(float(duration.split()[0]))
-    except (ValueError, IndexError):
-        dur = 5
-    dur = max(5, min(8, dur))  # clamp to 5-8
+    dur = _parse_duration(duration)
 
     # Build the reference image from raw bytes
     image = types.Image(image_bytes=first_frame_bytes, mime_type="image/png")
