@@ -197,7 +197,11 @@ def run_generation(
         anim_assets = []
 
     total = len(static_assets) + len(anim_assets)
-    completed_before = len([a for a in assets if tracker.is_completed(a["id"])])
+    # Only count assets this run will actually cover, so --static-only or
+    # --animations-only don't report the other kind as already done.
+    completed_before = sum(
+        1 for a in static_assets + anim_assets if tracker.is_completed(a["id"])
+    )
 
     log.info("=" * 60)
     log.info("DooR DasH Asset Generator")
