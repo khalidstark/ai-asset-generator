@@ -37,6 +37,18 @@ class ExtractBacktickTest(unittest.TestCase):
     def test_missing_returns_empty(self):
         self.assertEqual(extract_backtick_content(["**PROMPT:**"], 0), "")
 
+    def test_next_line_double_quotes(self):
+        lines = ["**PROMPT:**", '"quoted prompt"']
+        self.assertEqual(extract_backtick_content(lines, 0), "quoted prompt")
+
+    def test_next_line_unquoted_text(self):
+        lines = ["**PROMPT:**", "plain prompt text"]
+        self.assertEqual(extract_backtick_content(lines, 0), "plain prompt text")
+
+    def test_stops_at_next_field(self):
+        lines = ["**PROMPT:**", "", "**NEGATIVE:** `blurry`"]
+        self.assertEqual(extract_backtick_content(lines, 0), "")
+
 
 class ParseMdFileTest(unittest.TestCase):
     def test_parses_blocks(self):
