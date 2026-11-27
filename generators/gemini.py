@@ -60,11 +60,9 @@ def generate_image(
                 ),
             )
 
-            # Extract image from response
-            if response.candidates:
-                for part in response.candidates[0].content.parts:
-                    if part.inline_data and part.inline_data.mime_type.startswith("image/"):
-                        return part.inline_data.data
+            image = _extract_image(response)
+            if image is not None:
+                return image
 
             raise RuntimeError("Gemini returned no image in response.")
 
@@ -83,6 +81,21 @@ def generate_image(
             raise
 
     raise RuntimeError(f"Failed after {max_retries} attempts")
+
+
+def _extract_image(response) -> bytes | None:
+    """Return the first image bytes in a response, or None.
+
+    A blocked or empty response can have no candidates, no content or no parts.
+    """
+    for candidate in response.candidates or []:
+        content = getattr(candidate, "content", None)
+        for part in (getattr(content, "parts", None) or []):
+            inline = getattr(part, "inline_data", None)
+            if inline and inline.mime_type and inline.mime_type.startswith("image/"):
+                return inline.data
+        break
+    return None
 
 
 def _extract_retry_delay(error_msg: str) -> float:

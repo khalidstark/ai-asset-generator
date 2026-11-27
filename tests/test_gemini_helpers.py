@@ -20,7 +20,37 @@ if "google.genai" not in sys.modules:
         sys.modules["google.genai"] = genai
         sys.modules["google.genai.types"] = genai.types
 
-from generators.gemini import _extract_retry_delay, parse_resolution
+from generators.gemini import _extract_image, _extract_retry_delay, parse_resolution
+
+
+def _resp(candidates):
+    return types.SimpleNamespace(candidates=candidates)
+
+
+def _part(mime, data=b"x"):
+    return types.SimpleNamespace(inline_data=types.SimpleNamespace(mime_type=mime, data=data))
+
+
+class ExtractImageTest(unittest.TestCase):
+    def test_returns_first_image_part(self):
+        parts = [types.SimpleNamespace(inline_data=None), _part("image/png", b"img")]
+        cand = types.SimpleNamespace(content=types.SimpleNamespace(parts=parts))
+        self.assertEqual(_extract_image(_resp([cand])), b"img")
+
+    def test_no_candidates_returns_none(self):
+        self.assertIsNone(_extract_image(_resp([])))
+        self.assertIsNone(_extract_image(_resp(None)))
+
+    def test_blocked_candidate_without_content_returns_none(self):
+        self.assertIsNone(_extract_image(_resp([types.SimpleNamespace(content=None)])))
+
+    def test_content_without_parts_returns_none(self):
+        cand = types.SimpleNamespace(content=types.SimpleNamespace(parts=None))
+        self.assertIsNone(_extract_image(_resp([cand])))
+
+    def test_non_image_part_is_ignored(self):
+        cand = types.SimpleNamespace(content=types.SimpleNamespace(parts=[_part("text/plain")]))
+        self.assertIsNone(_extract_image(_resp([cand])))
 
 
 class ExtractRetryDelayTest(unittest.TestCase):
