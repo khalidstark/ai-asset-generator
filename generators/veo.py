@@ -31,7 +31,7 @@ def _parse_duration(duration: str) -> int:
     """Parse a duration string like "6" or "6 seconds" into seconds, clamped to Veo 2's 5-8s range."""
     try:
         dur = int(float(duration.split()[0]))
-    except (ValueError, IndexError):
+    except (ValueError, IndexError, OverflowError):
         dur = 5
     return max(5, min(8, dur))
 

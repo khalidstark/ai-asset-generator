@@ -40,6 +40,9 @@ class ParseDurationTest(unittest.TestCase):
         self.assertEqual(_parse_duration("long"), 5)
         self.assertEqual(_parse_duration(""), 5)
 
+    def test_infinity_defaults_to_five(self):
+        self.assertEqual(_parse_duration("inf"), 5)
+
 
 if __name__ == "__main__":
     unittest.main()
