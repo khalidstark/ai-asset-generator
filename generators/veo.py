@@ -95,11 +95,13 @@ def generate_animation(
     client.files.download(file=generated_video.video)
 
     # Save to temp and read back as bytes
-    tmp_path = os.path.join(tempfile.gettempdir(), "veo_temp.mp4")
-    generated_video.video.save(tmp_path)
-    with open(tmp_path, "rb") as f:
-        video_bytes = f.read()
-    os.remove(tmp_path)
+    # A private temp dir avoids clashing with other runs and is always cleaned up,
+    # even if saving or reading fails.
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = os.path.join(tmp_dir, "veo_temp.mp4")
+        generated_video.video.save(tmp_path)
+        with open(tmp_path, "rb") as f:
+            video_bytes = f.read()
 
     log.info(f"    Veo 2: complete ({elapsed}s total, {len(video_bytes)} bytes)")
     return video_bytes
