@@ -60,5 +60,51 @@ class GenerateStaticAssetTest(unittest.TestCase):
         generate.assert_not_called()
 
 
+ANIM = {
+    "id": "CHR-A01",
+    "resolution": "512x512",
+    "first_frame_prompt": "start pose",
+    "last_frame_prompt": "end pose",
+    "negative": "blur",
+}
+
+
+class GenerateAnimationAssetTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.tracker = ProgressTracker(os.path.join(self.tmp.name, "progress.json"))
+
+    def _frame_path(self, asset, frame):
+        return os.path.join(self.tmp.name, f"{asset['id']}_{frame}.png")
+
+    def _run(self, generate):
+        with mock.patch.object(main, "parse_resolution", return_value=(512, 512)), \
+             mock.patch.object(main, "generate_image", generate), \
+             mock.patch.object(main, "get_frame_path", self._frame_path), \
+             mock.patch.object(main.time, "sleep"):
+            return main.generate_animation_asset(ANIM, self.tracker)
+
+    def test_saves_both_frames_and_marks_completed_with_last_frame(self):
+        generate = mock.Mock(side_effect=[b"first", b"last"])
+        self.assertTrue(self._run(generate))
+        with open(self._frame_path(ANIM, "frame1"), "rb") as f:
+            self.assertEqual(f.read(), b"first")
+        with open(self._frame_path(ANIM, "frame2"), "rb") as f:
+            self.assertEqual(f.read(), b"last")
+        self.assertEqual(
+            self.tracker.data["completed"]["CHR-A01"]["path"],
+            self._frame_path(ANIM, "frame2"),
+        )
+        prompts = [c.kwargs["prompt"] for c in generate.call_args_list]
+        self.assertEqual(prompts, ["start pose", "end pose"])
+
+    def test_second_frame_failure_marks_asset_failed(self):
+        generate = mock.Mock(side_effect=[b"first", RuntimeError("quota")])
+        self.assertFalse(self._run(generate))
+        self.assertFalse(self.tracker.is_completed("CHR-A01"))
+        self.assertEqual(self.tracker.get_fail_count("CHR-A01"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
