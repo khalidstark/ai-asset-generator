@@ -65,6 +65,19 @@ class ProgressTrackerTest(unittest.TestCase):
         self.assertEqual(summary["completed"], 2)
         self.assertEqual(summary["failed"], 1)
 
+    def test_save_leaves_no_temp_file_behind(self):
+        tracker = ProgressTracker(self.path)
+        tracker.mark_completed("A", "a.png")
+        self.assertTrue(os.path.exists(self.path))
+        self.assertFalse(os.path.exists(self.path + ".tmp"))
+
+    def test_resumed_tracker_keeps_original_start_time(self):
+        first = ProgressTracker(self.path)
+        first.mark_completed("A", "a.png")
+        started = first.summary()["started_at"]
+        resumed = ProgressTracker(self.path)
+        self.assertEqual(resumed.summary()["started_at"], started)
+
 
 if __name__ == "__main__":
     unittest.main()
