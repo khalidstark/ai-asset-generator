@@ -105,6 +105,19 @@ class ParseAnimationBlocksTest(unittest.TestCase):
         self.assertEqual(assets[0]["last_frame_prompt"], "end")
         self.assertEqual(assets[0]["duration"], "2s")
 
+    def test_defaults_and_section_for_non_character_animation(self):
+        content = "\n".join([
+            "**FX-A01** | Kling | GIF",
+            "**MOTION NOTES:** slow drift",
+            "**FIRST FRAME:** `start`",
+            "**LAST FRAME:** `end`",
+        ])
+        assets = parse_animation_blocks(content)
+        self.assertEqual(len(assets), 1)
+        self.assertEqual(assets[0]["resolution"], "512x512")
+        self.assertEqual(assets[0]["section"], "Section 6: Animations")
+        self.assertEqual(assets[0]["motion_notes"], "slow drift")
+
 
 class ParseMdFileTests(unittest.TestCase):
     def _parse(self, text):
