@@ -32,6 +32,13 @@ class ProgressTrackerTest(unittest.TestCase):
         self.assertTrue(resumed.is_completed("CHR-P01"))
         self.assertFalse(resumed.is_completed("CHR-P02"))
 
+    def test_corrupt_progress_file_is_set_aside(self):
+        with open(self.path, "w") as f:
+            f.write("{not json")
+        tracker = ProgressTracker(self.path)
+        self.assertEqual(tracker.summary()["completed"], 0)
+        self.assertTrue(os.path.exists(self.path + ".corrupt"))
+
     def test_completing_clears_earlier_failure(self):
         tracker = ProgressTracker(self.path)
         tracker.mark_failed("CHR-P01", "429", attempt=1)

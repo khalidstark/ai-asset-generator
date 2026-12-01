@@ -13,8 +13,15 @@ class ProgressTracker:
 
     def _load(self) -> dict:
         if os.path.exists(self.progress_file):
-            with open(self.progress_file, "r") as f:
-                return json.load(f)
+            try:
+                with open(self.progress_file, "r") as f:
+                    return json.load(f)
+            except json.JSONDecodeError:
+                # Keep the unreadable file for inspection and start fresh
+                # instead of crashing every run.
+                backup = self.progress_file + ".corrupt"
+                os.replace(self.progress_file, backup)
+                print(f"Progress file was unreadable; moved to {backup}")
         return {
             "completed": {},
             "failed": {},
