@@ -106,6 +106,31 @@ class ParseAnimationBlocksTest(unittest.TestCase):
         self.assertEqual(assets[0]["duration"], "2s")
 
 
+class ParseMdFileTests(unittest.TestCase):
+    def _parse(self, text):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "guide.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            return parse_md_file(path)
+
+    def test_duplicate_ids_are_kept_once(self):
+        assets = self._parse(SAMPLE + "\n" + SAMPLE)
+        ids = [a["id"] for a in assets]
+        self.assertEqual(ids, ["CHR-P01", "CHR-P02"])
+
+    def test_programmatic_asset_without_prompt_is_skipped(self):
+        text = "## Section 2\n**BRD-T01** | Programmatic | 64x64 | PNG-32\n**NOTES:** drawn in code\n"
+        self.assertEqual(self._parse(text), [])
+
+    def test_section_and_subsection_are_recorded(self):
+        assets = self._parse(SAMPLE)
+        self.assertEqual(assets[0]["section"], "Section 1: Character Art")
+        self.assertEqual(assets[0]["subsection"], "Portraits")
+
+
 class ParsedAssetsFileTests(unittest.TestCase):
     def test_save_then_load_round_trips_non_ascii_text(self):
         import tempfile
