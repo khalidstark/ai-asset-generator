@@ -85,6 +85,12 @@ class ProgressTrackerTest(unittest.TestCase):
         resumed = ProgressTracker(self.path)
         self.assertEqual(resumed.summary()["started_at"], started)
 
+    def test_unknown_asset_has_no_status_and_zero_fail_count(self):
+        tracker = ProgressTracker(self.path)
+        self.assertFalse(tracker.is_completed("NOPE"))
+        self.assertFalse(tracker.is_failed("NOPE"))
+        self.assertEqual(tracker.get_fail_count("NOPE"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
