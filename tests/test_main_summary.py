@@ -54,3 +54,28 @@ class RunGenerationCountsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShowStatusTest(unittest.TestCase):
+    def _status_output(self, assets, tracker):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main.show_status(assets, tracker)
+        return buf.getvalue()
+
+    def test_counts_completed_static_and_animation_separately(self):
+        assets = [
+            {"id": "A1", "type": "static"},
+            {"id": "A2", "type": "static"},
+            {"id": "N1", "type": "animation"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            tracker.mark_completed("A1", "a1.png")
+            out = self._status_output(assets, tracker)
+        self.assertIn("Total assets:     3", out)
+        self.assertIn("Static images:  1/2", out)
+        self.assertIn("Animations:     0/1", out)
+        self.assertNotIn("Failed assets:", out)
