@@ -79,3 +79,14 @@ class ShowStatusTest(unittest.TestCase):
         self.assertIn("Static images:  1/2", out)
         self.assertIn("Animations:     0/1", out)
         self.assertNotIn("Failed assets:", out)
+
+    def test_lists_failed_assets_with_truncated_error(self):
+        assets = [{"id": "A1", "type": "static"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            tracker.mark_failed("A1", "x" * 200, attempt=2)
+            out = self._status_output(assets, tracker)
+        self.assertIn("Failed:         1", out)
+        self.assertIn("Failed assets:", out)
+        self.assertIn("  A1: " + "x" * 80, out)
+        self.assertNotIn("x" * 81, out)
