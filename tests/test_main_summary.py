@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -27,6 +28,28 @@ class RunGenerationCountsTest(unittest.TestCase):
         text = "\n".join(logs.output)
         self.assertIn("Already completed: 2", text)
         self.assertIn("Remaining: 0", text)
+
+    def test_unknown_single_asset_logs_error_and_generates_nothing(self):
+        assets = [{"id": "A1", "type": "static"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(main, "generate_static_asset") as gen:
+                with self.assertLogs("asset_generator", level=logging.ERROR) as logs:
+                    main.run_generation(assets, tracker, single_asset="MISSING")
+        gen.assert_not_called()
+        self.assertIn("MISSING not found", "\n".join(logs.output))
+
+    def test_single_asset_only_generates_that_asset(self):
+        assets = [
+            {"id": "A1", "type": "static"},
+            {"id": "A2", "type": "static"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(main, "generate_static_asset", return_value=True) as gen, \
+                    mock.patch.object(main.time, "sleep"):
+                main.run_generation(assets, tracker, single_asset="A2")
+        self.assertEqual([c.args[0]["id"] for c in gen.call_args_list], ["A2"])
 
 
 if __name__ == "__main__":
