@@ -74,6 +74,19 @@ class FramePathTest(unittest.TestCase):
             self.assertEqual(os.path.basename(os.path.dirname(path)), "frames")
             self.assertTrue(os.path.isdir(os.path.dirname(path)))
 
+    def test_frame_path_for_section_animation_uses_its_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original = config.OUTPUT_DIR
+            try:
+                config.OUTPUT_DIR = tmp
+                path = get_frame_path({"id": "ANI-03"}, "last")
+            finally:
+                config.OUTPUT_DIR = original
+            self.assertEqual(
+                os.path.relpath(path, tmp),
+                os.path.join("section6_animations", "frames", "ANI-03_last.png"),
+            )
+
 
 class CreateFullHierarchyTest(unittest.TestCase):
     def test_creates_every_section_folder_and_is_repeatable(self):
