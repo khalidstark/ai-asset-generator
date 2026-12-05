@@ -101,6 +101,17 @@ class CreateFullHierarchyTest(unittest.TestCase):
             for sub in ("section1_characters/portraits", "section4_ui/buttons", "other"):
                 self.assertTrue(os.path.isdir(os.path.join(tmp, sub)), sub)
 
+    def test_every_folder_map_target_is_precreated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original = file_manager.OUTPUT_DIR
+            try:
+                file_manager.OUTPUT_DIR = tmp
+                create_full_hierarchy()
+            finally:
+                file_manager.OUTPUT_DIR = original
+            for sub in config.FOLDER_MAP.values():
+                self.assertTrue(os.path.isdir(os.path.join(tmp, sub)), sub)
+
 
 if __name__ == "__main__":
     unittest.main()
