@@ -32,6 +32,9 @@ asset_generator/
 │   ├── gemini.py        # Image generation (Gemini 2.5 Flash Image)
 │   ├── kling.py         # Image-to-video (Kling AI)
 │   └── veo.py           # Image-to-video (Google Veo 2, alt to Kling)
+├── tests/               # Unit tests (python -m pytest)
+├── parsed_assets.json   # Cached parse result (written by main.py)
+├── .env.example         # Template for API key environment variables
 ├── requirements.txt
 └── README.md
 ```
@@ -118,6 +121,14 @@ python main.py --reparse
 ```
 
 Runs are **resumable** — if the process is killed mid-batch, `progress.json` remembers which assets are done and the next invocation picks up exactly where it left off.
+
+## Tests
+
+```bash
+python -m pytest
+```
+
+The tests cover the parser, folder mapping, progress tracking and the generator helpers; none of them call a real API.
 
 ## Output
 
