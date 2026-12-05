@@ -45,6 +45,9 @@ def generate_animation(
     """
     Generate a video from a first-frame image + motion prompt using Veo 2.
     Returns video bytes (MP4).
+
+    last_frame_bytes is accepted so Veo and Kling share one call signature,
+    but Veo 2 only takes a first frame, so it is not used.
     """
     client = get_client()
 
