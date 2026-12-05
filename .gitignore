@@ -20,3 +20,8 @@ env/
 .idea/
 .vscode/
 *.swp
+
+# Runtime leftovers
+.pytest_cache/
+progress.json.tmp
+progress.json.corrupt
