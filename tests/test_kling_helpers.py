@@ -87,5 +87,31 @@ class PollTaskTest(unittest.TestCase):
                 poll_with(*[{"code": 0, "data": {"task_status": "processing"}}] * 2)
 
 
+class GenerateAnimationTest(unittest.TestCase):
+    def run_generate(self, post_payload, **kwargs):
+        post = mock.Mock(return_value=mock.Mock(
+            status_code=200, json=mock.Mock(return_value=post_payload)))
+        video = mock.Mock(content=b"mp4-bytes")
+        with mock.patch.object(kling, "_check_keys"), \
+                mock.patch.object(kling, "_headers", return_value={}), \
+                mock.patch.object(kling, "_poll_task", return_value="https://x/v.mp4") as poll, \
+                mock.patch.object(kling.requests, "post", post, create=True), \
+                mock.patch.object(kling.requests, "get", return_value=video, create=True):
+            result = kling.generate_animation(b"first", b"last", "spin", **kwargs)
+        return result, post, poll
+
+    def test_submits_first_frame_and_returns_downloaded_video(self):
+        result, post, poll = self.run_generate({"code": 0, "data": {"task_id": "t1"}})
+        self.assertEqual(result, b"mp4-bytes")
+        sent = post.call_args.kwargs["json"]
+        self.assertEqual(base64.b64decode(sent["image"]), b"first")
+        self.assertEqual(sent["prompt"], "spin")
+        poll.assert_called_once_with("t1")
+
+    def test_api_error_code_raises(self):
+        with self.assertRaisesRegex(RuntimeError, "no credit"):
+            self.run_generate({"code": 1102, "message": "no credit"})
+
+
 if __name__ == "__main__":
     unittest.main()
