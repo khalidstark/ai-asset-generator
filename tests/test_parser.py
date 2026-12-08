@@ -90,6 +90,18 @@ class ParseVfxBlocksTest(unittest.TestCase):
         assets = parse_vfx_blocks(content, "")
         self.assertEqual([a["id"] for a in assets], ["VFX-02"])
 
+    def test_description_and_fixed_metadata_are_filled_in(self):
+        content = (
+            "**VFX-03** | Gemini | PNG | PNG\n"
+            "**Visual Description:** puff of smoke\n"
+            "**REFERENCE IMAGE PROMPT:** `smoke`\n"
+        )
+        asset = parse_vfx_blocks(content, "")[0]
+        self.assertEqual(asset["subject"], "puff of smoke")
+        self.assertEqual(asset["resolution"], "512x512")
+        self.assertEqual(asset["notes"], "VFX reference image")
+        self.assertEqual(asset["type"], "static")
+
 
 class ParseAnimationBlocksTest(unittest.TestCase):
     def test_requires_both_frames(self):
