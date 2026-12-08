@@ -104,6 +104,30 @@ class GenerateImageTest(unittest.TestCase):
         self.assertEqual(client.models.generate_content.call_count, 1)
         sleep.assert_not_called()
 
+    def test_rate_limit_after_last_attempt_is_raised(self):
+        errors = [RuntimeError("429 RESOURCE_EXHAUSTED")] * 2
+        result, client, sleep = self.run_generate(errors, max_retries=2)
+        self.assertIsInstance(result, RuntimeError)
+        self.assertEqual(client.models.generate_content.call_count, 2)
+        sleep.assert_called_once_with(45.0)
+
+    def test_response_without_image_raises(self):
+        result, client, sleep = self.run_generate([_resp([])])
+        self.assertIsInstance(result, RuntimeError)
+        self.assertIn("no image", str(result))
+        sleep.assert_not_called()
+
+    def test_negative_prompt_is_added_to_request(self):
+        ok = _resp([types.SimpleNamespace(content=types.SimpleNamespace(parts=[_part("image/png", b"img")]))])
+        client = mock.Mock()
+        client.models.generate_content.return_value = ok
+        with mock.patch.object(gemini, "get_client", return_value=client), \
+                mock.patch.object(gemini, "types", mock.Mock()):
+            gemini.generate_image("a door", negative_prompt="people")
+        sent = client.models.generate_content.call_args.kwargs["contents"]
+        self.assertIn("a door", sent)
+        self.assertIn("Do NOT include any of the following: people", sent)
+
 
 if __name__ == "__main__":
     unittest.main()
