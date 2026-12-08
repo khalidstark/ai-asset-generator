@@ -71,6 +71,18 @@ class GenerateAnimationTest(unittest.TestCase):
             self._run(_operation(resp))
         self.assertIn("no videos", str(ctx.exception))
 
+    def test_success_downloads_and_returns_video_bytes(self):
+        video = mock.Mock()
+        video.save.side_effect = lambda path: open(path, "wb").write(b"mp4data")
+        resp = types.SimpleNamespace(generated_videos=[types.SimpleNamespace(video=video)])
+        client = mock.Mock()
+        client.models.generate_videos.return_value = _operation(resp)
+        with mock.patch.object(veo, "get_client", return_value=client), \
+                mock.patch.object(veo, "types", mock.MagicMock()):
+            out = veo.generate_animation(b"first", b"last", "pan left", "6")
+        self.assertEqual(out, b"mp4data")
+        client.files.download.assert_called_once_with(file=video)
+
     def test_timeout_when_operation_never_finishes(self):
         client = mock.Mock()
         client.models.generate_videos.return_value = _operation(None, done=False)
