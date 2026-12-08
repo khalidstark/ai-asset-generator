@@ -20,6 +20,9 @@ if "google.genai" not in sys.modules:
         sys.modules["google.genai"] = genai
         sys.modules["google.genai.types"] = genai.types
 
+from unittest import mock
+
+from generators import gemini
 from generators.gemini import _extract_image, _extract_retry_delay, parse_resolution
 
 
@@ -74,6 +77,32 @@ class ParseResolutionTest(unittest.TestCase):
     def test_invalid_raises(self):
         with self.assertRaises(ValueError):
             parse_resolution("big")
+
+
+class GenerateImageTest(unittest.TestCase):
+    def run_generate(self, side_effect, max_retries=3):
+        client = mock.Mock()
+        client.models.generate_content.side_effect = side_effect
+        with mock.patch.object(gemini, "get_client", return_value=client), \
+                mock.patch.object(gemini, "types", mock.Mock()), \
+                mock.patch.object(gemini.time, "sleep") as sleep:
+            try:
+                return gemini.generate_image("a door", max_retries=max_retries), client, sleep
+            except Exception as e:
+                return e, client, sleep
+
+    def test_retries_after_rate_limit_then_returns_image(self):
+        ok = _resp([types.SimpleNamespace(content=types.SimpleNamespace(parts=[_part("image/png", b"img")]))])
+        result, client, sleep = self.run_generate([RuntimeError("429 RESOURCE_EXHAUSTED"), ok])
+        self.assertEqual(result, b"img")
+        self.assertEqual(client.models.generate_content.call_count, 2)
+        sleep.assert_called_once_with(45.0)
+
+    def test_other_errors_are_not_retried(self):
+        result, client, sleep = self.run_generate([ValueError("bad request")])
+        self.assertIsInstance(result, ValueError)
+        self.assertEqual(client.models.generate_content.call_count, 1)
+        sleep.assert_not_called()
 
 
 if __name__ == "__main__":
