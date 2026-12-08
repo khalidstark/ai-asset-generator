@@ -19,6 +19,9 @@ except ImportError:
     sys.modules["google.genai"] = genai
     sys.modules["google.genai.types"] = genai.types
 
+from unittest import mock
+
+from generators import veo
 from generators.veo import _parse_duration
 
 
@@ -42,6 +45,41 @@ class ParseDurationTest(unittest.TestCase):
 
     def test_infinity_defaults_to_five(self):
         self.assertEqual(_parse_duration("inf"), 5)
+
+
+def _operation(response, done=True):
+    return types.SimpleNamespace(done=done, response=response, result=None, error=None)
+
+
+class GenerateAnimationTest(unittest.TestCase):
+    def _run(self, operation):
+        client = mock.Mock()
+        client.models.generate_videos.return_value = operation
+        with mock.patch.object(veo, "get_client", return_value=client), \
+                mock.patch.object(veo, "types", mock.MagicMock()), \
+                mock.patch.object(veo.time, "sleep"):
+            return veo.generate_animation(b"first", b"last", "pan left", "6")
+
+    def test_filtered_response_raises_runtime_error(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            self._run(_operation(None))
+        self.assertIn("Veo 2 failed", str(ctx.exception))
+
+    def test_response_without_videos_raises_runtime_error(self):
+        resp = types.SimpleNamespace(generated_videos=[])
+        with self.assertRaises(RuntimeError) as ctx:
+            self._run(_operation(resp))
+        self.assertIn("no videos", str(ctx.exception))
+
+    def test_timeout_when_operation_never_finishes(self):
+        client = mock.Mock()
+        client.models.generate_videos.return_value = _operation(None, done=False)
+        client.operations.get.return_value = _operation(None, done=False)
+        with mock.patch.object(veo, "get_client", return_value=client), \
+                mock.patch.object(veo, "types", mock.MagicMock()), \
+                mock.patch.object(veo.time, "sleep"):
+            with self.assertRaises(TimeoutError):
+                veo.generate_animation(b"first", b"last", "pan left")
 
 
 if __name__ == "__main__":
