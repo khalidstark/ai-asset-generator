@@ -70,6 +70,21 @@ class ParseMdFileTest(unittest.TestCase):
         self.assertEqual(first["subsection"], "Portraits")
         self.assertNotIn("_end_line", first)
 
+    def test_alternate_subject_labels_fill_subject(self):
+        import tempfile
+
+        labels = ["Card", "Cell Type", "Door Style", "Icon", "Expression"]
+        body = "## Section 2: Board\n"
+        for n, label in enumerate(labels, 1):
+            body += f"**BRD-T{n}** | Gemini | 64x64 | PNG-32\n**{label}:** value {n}\n**PROMPT:** `p{n}`\n\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "guide.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(body)
+            assets = parse_md_file(path)
+
+        self.assertEqual([a["subject"] for a in assets], [f"value {n}" for n in range(1, 6)])
+
 
 class ParseVfxBlocksTest(unittest.TestCase):
     def test_variants_get_suffixed_ids(self):
