@@ -21,6 +21,12 @@ class GetOutputFolderTest(unittest.TestCase):
     def test_unknown_prefix_falls_back_to_other(self):
         self.assertEqual(self.folder("ZZZ-99"), "other")
 
+    def test_every_prefix_resolves_to_its_own_folder(self):
+        # No prefix may be shadowed by a longer one that also matches it.
+        for prefix, target in config.FOLDER_MAP.items():
+            with self.subTest(prefix=prefix):
+                self.assertEqual(self.folder(prefix + "01"), os.path.normpath(target))
+
 
 if __name__ == "__main__":
     unittest.main()
