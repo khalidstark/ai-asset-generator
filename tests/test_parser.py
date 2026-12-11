@@ -105,6 +105,23 @@ class ParseVfxBlocksTest(unittest.TestCase):
         assets = parse_vfx_blocks(content, "")
         self.assertEqual([a["id"] for a in assets], ["VFX-02"])
 
+    def test_block_stops_at_next_vfx_asset(self):
+        content = "\n".join([
+            "**VFX-04** | Gemini | PNG | PNG",
+            "**REFERENCE IMAGE PROMPT:** `first`",
+            "**VFX-05** | Gemini | PNG | PNG",
+            "**Visual Description:** second effect",
+            "**NEGATIVE:** `text`",
+            "**REFERENCE IMAGE PROMPT:** `second`",
+        ])
+        assets = parse_vfx_blocks(content, "")
+        self.assertEqual([x["id"] for x in assets], ["VFX-04", "VFX-05"])
+        self.assertEqual(assets[0]["prompt"], "first")
+        self.assertEqual(assets[0]["negative"], "")
+        self.assertEqual(assets[0]["subject"], "")
+        self.assertEqual(assets[1]["subject"], "second effect")
+        self.assertEqual(assets[1]["negative"], "text")
+
     def test_description_and_fixed_metadata_are_filled_in(self):
         content = (
             "**VFX-03** | Gemini | PNG | PNG\n"
