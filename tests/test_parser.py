@@ -194,6 +194,22 @@ class ParseMdFileTests(unittest.TestCase):
         self.assertEqual(asset["character"], "Scarer")
         self.assertEqual(asset["subject"], "angry")
 
+    def test_block_stops_at_next_asset(self):
+        text = (
+            "## Section 1\n"
+            "**CHR-P01** | Gemini | 64x64 | PNG-32\n"
+            "**PROMPT:** `first`\n"
+            "\n"
+            "**CHR-P02** | Gemini | 64x64 | PNG-32\n"
+            "**PROMPT:** `second`\n"
+            "**NEGATIVE:** `blurry`\n"
+        )
+        first, second = self._parse(text)
+        self.assertEqual(first["prompt"], "first")
+        self.assertEqual(first["negative"], "")
+        self.assertEqual(second["prompt"], "second")
+        self.assertEqual(second["negative"], "blurry")
+
 
 class ParsedAssetsFileTests(unittest.TestCase):
     def test_save_then_load_round_trips_non_ascii_text(self):
