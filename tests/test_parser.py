@@ -170,6 +170,30 @@ class ParseMdFileTests(unittest.TestCase):
         self.assertEqual(assets[0]["section"], "Section 1: Character Art")
         self.assertEqual(assets[0]["subsection"], "Portraits")
 
+    def test_subject_labels_for_each_asset_kind(self):
+        labels = ["Card", "Cell Type", "Door Style", "Icon", "Expression"]
+        for label in labels:
+            with self.subTest(label=label):
+                text = (
+                    "## Section 2\n"
+                    "**BRD-T01** | Gemini | 64x64 | PNG-32\n"
+                    f"**{label}:** the subject\n"
+                    "**PROMPT:** `a prompt`\n"
+                )
+                self.assertEqual(self._parse(text)[0]["subject"], "the subject")
+
+    def test_character_label_is_kept_apart_from_subject(self):
+        text = (
+            "## Section 1\n"
+            "**CHR-E01** | Gemini | 64x64 | PNG-32\n"
+            "**Character:** Scarer\n"
+            "**Expression:** angry\n"
+            "**PROMPT:** `an angry monster`\n"
+        )
+        asset = self._parse(text)[0]
+        self.assertEqual(asset["character"], "Scarer")
+        self.assertEqual(asset["subject"], "angry")
+
 
 class ParsedAssetsFileTests(unittest.TestCase):
     def test_save_then_load_round_trips_non_ascii_text(self):
