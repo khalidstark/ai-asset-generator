@@ -162,6 +162,26 @@ class ParseAnimationBlocksTest(unittest.TestCase):
         self.assertEqual(assets[0]["section"], "Section 6: Animations")
         self.assertEqual(assets[0]["motion_notes"], "slow drift")
 
+    def test_character_and_negative_are_read_and_block_stops_at_next_asset(self):
+        content = "\n".join([
+            "**CHR-A01** | Kling | 256x256 | GIF Animation",
+            "**Character:** Scarer",
+            "**FIRST FRAME:** `start`",
+            "**LAST FRAME:** `end`",
+            "**NEGATIVE:** `blurry`",
+            "**CHR-A02** | Kling | 256x256 | GIF Animation",
+            "**FIRST FRAME:** `other start`",
+            "**LAST FRAME:** `other end`",
+        ])
+        assets = parse_animation_blocks(content)
+        self.assertEqual([x["id"] for x in assets], ["CHR-A01", "CHR-A02"])
+        self.assertEqual(assets[0]["character"], "Scarer")
+        self.assertEqual(assets[0]["subject"], "Scarer")
+        self.assertEqual(assets[0]["negative"], "blurry")
+        self.assertEqual(assets[0]["section"], "Section 1: Character Art")
+        self.assertEqual(assets[1]["first_frame_prompt"], "other start")
+        self.assertEqual(assets[1]["negative"], "")
+
 
 class ParseMdFileTests(unittest.TestCase):
     def _parse(self, text):
