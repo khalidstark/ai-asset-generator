@@ -1,6 +1,6 @@
 """
 Configuration for DooR DasH Asset Generator.
-Fill in your API keys before running.
+API keys are read from environment variables (see below).
 """
 import os
 
