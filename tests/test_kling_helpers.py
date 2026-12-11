@@ -55,6 +55,34 @@ class CheckKeysTest(unittest.TestCase):
             kling._check_keys()
 
 
+class AuthTokenTest(unittest.TestCase):
+    def setUp(self):
+        try:
+            import jwt  # noqa: F401
+        except ImportError:
+            self.skipTest("PyJWT not installed")
+        self.jwt = jwt
+
+    def test_token_is_signed_with_keys_and_expires_in_30_minutes(self):
+        with mock.patch.object(kling, "KLING_ACCESS_KEY", "access"), \
+                mock.patch.object(kling, "KLING_SECRET_KEY", "secret-key-of-32-bytes-for-hs256!"), \
+                mock.patch.object(kling.time, "time", return_value=1000):
+            token = kling._get_auth_token()
+        claims = self.jwt.decode(
+            token, "secret-key-of-32-bytes-for-hs256!", algorithms=["HS256"],
+            options={"verify_exp": False, "verify_nbf": False},
+        )
+        self.assertEqual(claims["iss"], "access")
+        self.assertEqual(claims["exp"], 1000 + 1800)
+        self.assertEqual(claims["nbf"], 1000 - 5)
+
+    def test_headers_carry_bearer_token(self):
+        with mock.patch.object(kling, "_get_auth_token", return_value="tok"):
+            headers = kling._headers()
+        self.assertEqual(headers["Authorization"], "Bearer tok")
+        self.assertEqual(headers["Content-Type"], "application/json")
+
+
 class PollTaskTest(unittest.TestCase):
     def test_returns_url_once_task_succeeds(self):
         url = poll_with(
