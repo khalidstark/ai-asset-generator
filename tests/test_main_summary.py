@@ -51,6 +51,29 @@ class RunGenerationCountsTest(unittest.TestCase):
                 main.run_generation(assets, tracker, single_asset="A2")
         self.assertEqual([c.args[0]["id"] for c in gen.call_args_list], ["A2"])
 
+    def test_animations_only_skips_static_assets(self):
+        assets = [
+            {"id": "A1", "type": "static"},
+            {"id": "N1", "type": "animation"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(main, "generate_static_asset") as static, \
+                    mock.patch.object(main, "generate_animation_asset", return_value=True) as anim, \
+                    mock.patch.object(main.time, "sleep"):
+                main.run_generation(assets, tracker, animations_only=True)
+        static.assert_not_called()
+        self.assertEqual([c.args[0]["id"] for c in anim.call_args_list], ["N1"])
+
+    def test_failed_asset_waits_retry_delay_instead_of_normal_delay(self):
+        assets = [{"id": "A1", "type": "static"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(main, "generate_static_asset", return_value=False), \
+                    mock.patch.object(main.time, "sleep") as sleep:
+                main.run_generation(assets, tracker)
+        sleep.assert_called_once_with(main.config.RETRY_DELAY_SECONDS)
+
 
 if __name__ == "__main__":
     unittest.main()
