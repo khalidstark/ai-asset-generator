@@ -25,3 +25,4 @@ env/
 .pytest_cache/
 progress.json.tmp
 progress.json.corrupt
+generator.log
