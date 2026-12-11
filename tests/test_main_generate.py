@@ -105,6 +105,18 @@ class GenerateAnimationAssetTest(unittest.TestCase):
         self.assertFalse(self.tracker.is_completed("CHR-A01"))
         self.assertEqual(self.tracker.get_fail_count("CHR-A01"), 1)
 
+    def test_skips_animation_that_exceeded_max_retries(self):
+        self.tracker.mark_failed("CHR-A01", "quota", config.MAX_RETRIES)
+        generate = mock.Mock()
+        self.assertFalse(self._run(generate))
+        generate.assert_not_called()
+
+    def test_completed_animation_is_not_regenerated(self):
+        self.tracker.mark_completed("CHR-A01", "done.png")
+        generate = mock.Mock()
+        self.assertTrue(self._run(generate))
+        generate.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
