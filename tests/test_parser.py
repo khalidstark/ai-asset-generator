@@ -210,6 +210,16 @@ class ParseMdFileTests(unittest.TestCase):
         self.assertEqual(second["prompt"], "second")
         self.assertEqual(second["negative"], "blurry")
 
+    def test_programmatic_asset_with_prompt_is_kept(self):
+        text = (
+            "## Section 2\n"
+            "**BRD-T01** | Programmatic | 64x64 | PNG-32\n"
+            "**PROMPT:** `reference tile`\n"
+        )
+        assets = self._parse(text)
+        self.assertEqual([a["id"] for a in assets], ["BRD-T01"])
+        self.assertEqual(assets[0]["prompt"], "reference tile")
+
 
 class ParsedAssetsFileTests(unittest.TestCase):
     def test_save_then_load_round_trips_non_ascii_text(self):
