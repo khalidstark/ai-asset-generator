@@ -3,8 +3,9 @@
 DooR DasH Asset Generator — Main Entry Point
 
 Automates generation of ~200+ visual assets from the Visual Asset Guide.
-- Static images → Gemini Imagen 3
-- Animations → Frame 1 & 2 via Gemini → Kling AI for video
+- Static images → Gemini 2.5 Flash Image
+- Animations → first and last frames via Gemini (video stitching with
+  Kling AI or Veo 2 lives in generators/ and is not run by this script)
 
 Usage:
     python main.py                    # Run full pipeline
