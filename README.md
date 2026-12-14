@@ -4,8 +4,8 @@ A batch image and animation generator that turns a structured Markdown asset spe
 
 It uses:
 - **Google Gemini 2.5 Flash Image** (Imagen-class) for static images and animation frames
-- **Kling AI** for stitching frames into short videos (optional)
-- **Google Veo 2** as an alternative video backend (optional)
+- **Kling AI** for stitching frames into short videos (optional; `generators/kling.py`, not run by `main.py`)
+- **Google Veo 2** as an alternative video backend (optional; `generators/veo.py`, not run by `main.py`)
 
 ## What it does
 
@@ -168,7 +168,7 @@ Everything you'll typically want to change lives in `config.py`:
 ## Notes on costs
 
 - **Gemini 2.5 Flash Image** has a free tier that's enough for a few hundred images per day, but check the latest quotas before committing to a large run.
-- **Kling AI** and **Veo 2** are paid per video. Use `--static-only` while you're iterating on prompts and only kick off animation runs once the frames look right.
+- **Kling AI** and **Veo 2** are paid per video, but `main.py` only generates the first and last frames of each animation (Gemini); the video step happens only if you call `generators/kling.py` or `generators/veo.py` yourself. Use `--static-only` while you're iterating on prompts and only kick off animation runs once the frames look right.
 
 ## License
 
