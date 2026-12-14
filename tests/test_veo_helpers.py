@@ -94,5 +94,17 @@ class GenerateAnimationTest(unittest.TestCase):
                 veo.generate_animation(b"first", b"last", "pan left")
 
 
+class GetClientTest(unittest.TestCase):
+    def test_client_is_created_once_and_reused(self):
+        fake_genai = mock.Mock()
+        with mock.patch.object(veo, "_client", None), \
+                mock.patch.object(veo, "GEMINI_API_KEY", "real-key"), \
+                mock.patch.object(veo, "genai", fake_genai):
+            first = veo.get_client()
+            second = veo.get_client()
+        self.assertIs(first, second)
+        fake_genai.Client.assert_called_once_with(api_key="real-key")
+
+
 if __name__ == "__main__":
     unittest.main()
