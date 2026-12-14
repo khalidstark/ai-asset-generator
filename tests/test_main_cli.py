@@ -55,6 +55,18 @@ class MainCliTest(unittest.TestCase):
         reloaded = main.ProgressTracker(main.config.PROGRESS_FILE)
         self.assertEqual(reloaded.data["failed"], {})
 
+    def test_reparse_forces_a_fresh_parse(self):
+        with mock.patch.object(sys, "argv", ["main.py", "--parse-only", "--reparse"]), \
+                mock.patch.object(main, "run_parse", return_value=[]) as parse:
+            main.main()
+        parse.assert_called_once_with(force=True)
+
+    def test_parse_is_not_forced_by_default(self):
+        with mock.patch.object(sys, "argv", ["main.py", "--parse-only"]), \
+                mock.patch.object(main, "run_parse", return_value=[]) as parse:
+            main.main()
+        parse.assert_called_once_with(force=False)
+
 
 if __name__ == "__main__":
     unittest.main()
