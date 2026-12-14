@@ -36,14 +36,12 @@ from file_manager import (
 )
 # Lazy imports — these need pip packages, so defer until actually generating
 _gemini = None
-_kling = None
 
 def _load_generators():
-    global _gemini, _kling
+    global _gemini
     if _gemini is None:
-        from generators import gemini as _gem, kling as _kl
+        from generators import gemini as _gem
         _gemini = _gem
-        _kling = _kl
 
 def generate_image(*args, **kwargs):
     _load_generators()
@@ -52,10 +50,6 @@ def generate_image(*args, **kwargs):
 def parse_resolution(s):
     _load_generators()
     return _gemini.parse_resolution(s)
-
-def generate_animation(*args, **kwargs):
-    _load_generators()
-    return _kling.generate_animation(*args, **kwargs)
 
 # ─── Logging Setup ──────────────────────────────────────────
 logging.basicConfig(
