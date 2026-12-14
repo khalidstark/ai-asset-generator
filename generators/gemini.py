@@ -109,4 +109,6 @@ def _extract_retry_delay(error_msg: str) -> float:
 def parse_resolution(resolution_str: str) -> tuple[int, int]:
     """Parse '1024x1024' into (width, height)."""
     parts = resolution_str.lower().split("x")
+    if len(parts) != 2:
+        raise ValueError(f"Invalid resolution {resolution_str!r}, expected 'WIDTHxHEIGHT'")
     return int(parts[0]), int(parts[1])
