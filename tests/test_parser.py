@@ -268,6 +268,13 @@ class ParsedAssetsFileTests(unittest.TestCase):
             save_parsed_assets(assets, path)
             self.assertEqual(load_parsed_assets(path), assets)
 
+    def test_load_missing_file_raises(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                load_parsed_assets(os.path.join(tmp, "missing.json"))
+
 
 if __name__ == "__main__":
     unittest.main()
