@@ -129,5 +129,26 @@ class GenerateImageTest(unittest.TestCase):
         self.assertIn("Do NOT include any of the following: people", sent)
 
 
+
+
+class GetClientTest(unittest.TestCase):
+    def test_placeholder_key_raises_helpful_error(self):
+        with mock.patch.object(gemini, "_client", None), \
+                mock.patch.object(gemini, "GEMINI_API_KEY", "YOUR_GEMINI_API_KEY_HERE"):
+            with self.assertRaises(ValueError) as ctx:
+                gemini.get_client()
+        self.assertIn("GEMINI_API_KEY", str(ctx.exception))
+
+    def test_client_is_created_once_and_reused(self):
+        fake_genai = mock.Mock()
+        with mock.patch.object(gemini, "_client", None), \
+                mock.patch.object(gemini, "GEMINI_API_KEY", "real-key"), \
+                mock.patch.object(gemini, "genai", fake_genai):
+            first = gemini.get_client()
+            second = gemini.get_client()
+        self.assertIs(first, second)
+        fake_genai.Client.assert_called_once_with(api_key="real-key")
+
+
 if __name__ == "__main__":
     unittest.main()
