@@ -42,6 +42,12 @@ class FileExtensionTest(unittest.TestCase):
         self.assertIn("section4_ui", path)
 
 
+class FileExtensionCaseTest(unittest.TestCase):
+    def test_format_with_extra_text_still_matches(self):
+        self.assertEqual(get_file_extension({"format": "jpg (compressed)"}), ".jpg")
+        self.assertEqual(get_file_extension({"format": "Animated GIF"}), ".gif")
+
+
 class SaveImageTest(unittest.TestCase):
     def test_creates_missing_parent_directories(self):
         with tempfile.TemporaryDirectory() as tmp:
