@@ -63,6 +63,21 @@ class ProgressTrackerTest(unittest.TestCase):
         self.assertFalse(tracker.is_failed("B"))
         self.assertTrue(tracker.is_completed("A"))
 
+    def test_reset_failed_is_saved_to_disk(self):
+        tracker = ProgressTracker(self.path)
+        tracker.mark_failed("B", "boom", attempt=3)
+        tracker.reset_failed()
+        resumed = ProgressTracker(self.path)
+        self.assertFalse(resumed.is_failed("B"))
+        self.assertEqual(resumed.get_fail_count("B"), 0)
+
+    def test_failing_again_replaces_earlier_attempt_count(self):
+        tracker = ProgressTracker(self.path)
+        tracker.mark_failed("B", "first", attempt=1)
+        tracker.mark_failed("B", "second", attempt=2)
+        self.assertEqual(tracker.get_fail_count("B"), 2)
+        self.assertEqual(tracker.summary()["failed"], 1)
+
     def test_summary_counts_completed_and_failed(self):
         tracker = ProgressTracker(self.path)
         tracker.mark_completed("A", "a.png")
