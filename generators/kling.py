@@ -63,15 +63,18 @@ def generate_animation(
     Generate an animation video from first and last frame images.
     Returns video bytes (MP4).
 
+    last_frame_bytes and duration are accepted so Kling and Veo share one call
+    signature, but are not used: kling-v2-master has no tail-image support and
+    the request always asks for a 5 second video.
+
     Steps:
-    1. Submit image-to-video task with first frame as input + last frame as tail
+    1. Submit image-to-video task with the first frame and the motion prompt
     2. Poll for completion
     3. Download the result video
     """
     _check_keys()
 
-    # Parse duration to seconds (e.g., "2.5 seconds" -> "5" for API which uses 5 or 10)
-    api_duration = "5"  # Kling supports 5 or 10 second videos
+    api_duration = "5"  # Kling supports 5 or 10 second videos; always use 5
 
     # Create the task — use v2-master + pro for best quality
     # Note: v2-master does NOT support image_tail, so we only use the first frame
