@@ -86,6 +86,10 @@ class ParseResolutionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_resolution("1024x768x2")
 
+    def test_non_numeric_size_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            parse_resolution("widextall")
+
 
 class GenerateImageTest(unittest.TestCase):
     def run_generate(self, side_effect, max_retries=3):
