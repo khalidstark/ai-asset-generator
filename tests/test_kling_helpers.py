@@ -158,6 +158,17 @@ class GenerateAnimationTest(unittest.TestCase):
             kling.generate_animation(b"f", b"l", "x" * 3000)
         self.assertEqual(len(post.call_args.kwargs["json"]["prompt"]), 2500)
 
+    def test_http_error_status_is_raised_and_no_poll_happens(self):
+        bad = mock.Mock(status_code=500, text="boom")
+        bad.raise_for_status.side_effect = RuntimeError("HTTP 500")
+        with mock.patch.object(kling, "_check_keys"), \
+                mock.patch.object(kling, "_headers", return_value={}), \
+                mock.patch.object(kling, "_poll_task") as poll, \
+                mock.patch.object(kling.requests, "post", return_value=bad, create=True):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
+                kling.generate_animation(b"f", b"l", "spin")
+        poll.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
