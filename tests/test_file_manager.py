@@ -48,6 +48,11 @@ class FileExtensionCaseTest(unittest.TestCase):
         self.assertEqual(get_file_extension({"format": "Animated GIF"}), ".gif")
 
 
+class FileExtensionUnknownFormatTest(unittest.TestCase):
+    def test_unrecognised_format_falls_back_to_png(self):
+        self.assertEqual(get_file_extension({"format": "WEBP"}), ".png")
+
+
 class SaveImageTest(unittest.TestCase):
     def test_creates_missing_parent_directories(self):
         with tempfile.TemporaryDirectory() as tmp:
