@@ -57,8 +57,9 @@ Python 3.10+ is recommended (the code uses `list[dict]` style type hints).
 | --- | --- | --- |
 | Google AI Studio (Gemini) | Static images, animation frames | https://aistudio.google.com — free tier works |
 | Kling AI *(optional)* | Frame → video stitching | https://klingai.com |
+| Google Veo 2 *(optional)* | Frame → video, alternative to Kling | Uses the same Gemini key |
 
-If you only need static images, the Kling keys can be left blank.
+If you only need static images, the Kling keys can be left blank. Veo 2 needs no extra key.
 
 ### 3. Set your keys
 
