@@ -58,6 +58,15 @@ class SaveImageTest(unittest.TestCase):
                 self.assertEqual(f.read(), b"\x89PNG")
 
 
+    def test_overwrites_an_existing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "img.png")
+            save_image(b"old-and-longer", target)
+            save_image(b"new", target)
+            with open(target, "rb") as f:
+                self.assertEqual(f.read(), b"new")
+
+
 class SaveVideoTest(unittest.TestCase):
     def test_creates_missing_parent_directories(self):
         with tempfile.TemporaryDirectory() as tmp:
