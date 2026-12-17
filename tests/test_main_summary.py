@@ -101,6 +101,15 @@ class RunGenerationCountsTest(unittest.TestCase):
         anim.assert_not_called()
         sleep.assert_not_called()
 
+    def test_successful_animation_waits_kling_delay(self):
+        assets = [{"id": "N1", "type": "animation"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(main, "generate_animation_asset", return_value=True), \
+                    mock.patch.object(main.time, "sleep") as sleep:
+                main.run_generation(assets, tracker)
+        sleep.assert_called_once_with(main.config.KLING_DELAY_SECONDS)
+
 
 class ShowStatusTest(unittest.TestCase):
     def _status_output(self, assets, tracker):
