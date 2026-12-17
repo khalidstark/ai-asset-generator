@@ -75,9 +75,6 @@ class RunGenerationCountsTest(unittest.TestCase):
         sleep.assert_called_once_with(main.config.RETRY_DELAY_SECONDS)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ShowStatusTest(unittest.TestCase):
     def _status_output(self, assets, tracker):
@@ -113,3 +110,7 @@ class ShowStatusTest(unittest.TestCase):
         self.assertIn("Failed assets:", out)
         self.assertIn("  A1: " + "x" * 80, out)
         self.assertNotIn("x" * 81, out)
+
+
+if __name__ == "__main__":
+    unittest.main()
