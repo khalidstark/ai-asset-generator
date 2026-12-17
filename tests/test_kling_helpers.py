@@ -140,6 +140,24 @@ class GenerateAnimationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no credit"):
             self.run_generate({"code": 1102, "message": "no credit"})
 
+    def test_duration_argument_is_ignored_and_five_seconds_requested(self):
+        _, post, _ = self.run_generate(
+            {"code": 0, "data": {"task_id": "t1"}}, duration="10")
+        self.assertEqual(post.call_args.kwargs["json"]["duration"], "5")
+
+    def test_motion_prompt_is_cut_to_2500_characters(self):
+        post = mock.Mock(return_value=mock.Mock(
+            status_code=200,
+            json=mock.Mock(return_value={"code": 0, "data": {"task_id": "t1"}})))
+        with mock.patch.object(kling, "_check_keys"), \
+                mock.patch.object(kling, "_headers", return_value={}), \
+                mock.patch.object(kling, "_poll_task", return_value="https://x/v.mp4"), \
+                mock.patch.object(kling.requests, "post", post, create=True), \
+                mock.patch.object(kling.requests, "get",
+                                  return_value=mock.Mock(content=b""), create=True):
+            kling.generate_animation(b"f", b"l", "x" * 3000)
+        self.assertEqual(len(post.call_args.kwargs["json"]["prompt"]), 2500)
+
 
 if __name__ == "__main__":
     unittest.main()
