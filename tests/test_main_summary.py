@@ -75,6 +75,32 @@ class RunGenerationCountsTest(unittest.TestCase):
         sleep.assert_called_once_with(main.config.RETRY_DELAY_SECONDS)
 
 
+    def test_successful_static_asset_waits_gemini_delay(self):
+        assets = [{"id": "A1", "type": "static"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(main, "generate_static_asset", return_value=True), \
+                    mock.patch.object(main.time, "sleep") as sleep:
+                main.run_generation(assets, tracker)
+        sleep.assert_called_once_with(main.config.GEMINI_DELAY_SECONDS)
+
+    def test_completed_assets_are_skipped_without_waiting(self):
+        assets = [
+            {"id": "A1", "type": "static"},
+            {"id": "N1", "type": "animation"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            tracker.mark_completed("A1", "a1.png")
+            tracker.mark_completed("N1", "n1.png")
+            with mock.patch.object(main, "generate_static_asset") as static, \
+                    mock.patch.object(main, "generate_animation_asset") as anim, \
+                    mock.patch.object(main.time, "sleep") as sleep:
+                main.run_generation(assets, tracker)
+        static.assert_not_called()
+        anim.assert_not_called()
+        sleep.assert_not_called()
+
 
 class ShowStatusTest(unittest.TestCase):
     def _status_output(self, assets, tracker):
