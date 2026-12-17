@@ -75,6 +75,14 @@ class SaveVideoTest(unittest.TestCase):
             with open(target, "rb") as f:
                 self.assertEqual(f.read(), b"mp4data")
 
+    def test_overwrites_an_existing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "clip.mp4")
+            save_video(b"old-and-longer", target)
+            save_video(b"new", target)
+            with open(target, "rb") as f:
+                self.assertEqual(f.read(), b"new")
+
 
 class FramePathTest(unittest.TestCase):
     def test_frame_path_is_inside_frames_folder(self):
