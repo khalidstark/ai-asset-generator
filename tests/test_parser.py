@@ -259,6 +259,15 @@ class ParseMdFileTests(unittest.TestCase):
 
 
 class ParsedAssetsFileTests(unittest.TestCase):
+    def test_guide_without_asset_blocks_gives_no_assets(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "guide.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("## Section 1: Notes\nJust prose, no assets here.\n")
+            self.assertEqual(parse_md_file(path), [])
+
     def test_save_then_load_round_trips_non_ascii_text(self):
         import tempfile
 
