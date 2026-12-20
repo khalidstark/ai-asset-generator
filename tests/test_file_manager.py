@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import config
 import file_manager
-from file_manager import create_full_hierarchy, get_file_extension, get_frame_path, get_save_path, save_image, save_video
+from file_manager import create_full_hierarchy, ensure_directory, get_file_extension, get_frame_path, get_save_path, save_image, save_video
 
 
 class OutputFolderTest(unittest.TestCase):
@@ -139,6 +139,19 @@ class CreateFullHierarchyTest(unittest.TestCase):
                 file_manager.OUTPUT_DIR = original
             for sub in config.FOLDER_MAP.values():
                 self.assertTrue(os.path.isdir(os.path.join(tmp, sub)), sub)
+
+
+class EnsureDirectoryTest(unittest.TestCase):
+    def test_creates_nested_directories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "a", "b", "c")
+            ensure_directory(target)
+            self.assertTrue(os.path.isdir(target))
+
+    def test_existing_directory_is_not_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ensure_directory(tmp)
+            self.assertTrue(os.path.isdir(tmp))
 
 
 if __name__ == "__main__":
