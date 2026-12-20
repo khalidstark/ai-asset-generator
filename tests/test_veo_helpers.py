@@ -83,6 +83,12 @@ class GenerateAnimationTest(unittest.TestCase):
         self.assertEqual(out, b"mp4data")
         client.files.download.assert_called_once_with(file=video)
 
+    def test_operation_error_is_included_in_failure_message(self):
+        op = types.SimpleNamespace(done=True, response=None, result=None, error="content blocked")
+        with self.assertRaises(RuntimeError) as ctx:
+            self._run(op)
+        self.assertIn("content blocked", str(ctx.exception))
+
     def test_timeout_when_operation_never_finishes(self):
         client = mock.Mock()
         client.models.generate_videos.return_value = _operation(None, done=False)
