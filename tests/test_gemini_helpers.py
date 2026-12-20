@@ -140,6 +140,17 @@ class GenerateImageTest(unittest.TestCase):
         self.assertIn("a door", sent)
         self.assertIn("Do NOT include any of the following: people", sent)
 
+    def test_no_negative_prompt_leaves_out_the_do_not_include_line(self):
+        ok = _resp([types.SimpleNamespace(content=types.SimpleNamespace(parts=[_part("image/png", b"img")]))])
+        client = mock.Mock()
+        client.models.generate_content.return_value = ok
+        with mock.patch.object(gemini, "get_client", return_value=client), \
+                mock.patch.object(gemini, "types", mock.Mock()):
+            gemini.generate_image("a door")
+        sent = client.models.generate_content.call_args.kwargs["contents"]
+        self.assertIn("a door", sent)
+        self.assertNotIn("Do NOT include", sent)
+
 
 
 
