@@ -35,6 +35,23 @@ class GenerateStaticAssetTest(unittest.TestCase):
             self.assertEqual(f.read(), b"png-bytes")
         self.assertTrue(self.tracker.is_completed("CHR-P01"))
 
+    def test_passes_prompt_negative_prompt_and_size_to_generator(self):
+        generate = mock.Mock(return_value=b"png-bytes")
+        p1, p2, p3 = self._patches(generate)
+        with p1, p2, p3:
+            main.generate_static_asset(ASSET, self.tracker)
+        generate.assert_called_once_with(
+            prompt="a hero", negative_prompt="blur", width=512, height=512
+        )
+
+    def test_missing_negative_prompt_defaults_to_empty(self):
+        generate = mock.Mock(return_value=b"png-bytes")
+        asset = {k: v for k, v in ASSET.items() if k != "negative"}
+        p1, p2, p3 = self._patches(generate)
+        with p1, p2, p3:
+            main.generate_static_asset(asset, self.tracker)
+        self.assertEqual(generate.call_args.kwargs["negative_prompt"], "")
+
     def test_failure_records_attempt_number(self):
         p1, p2, p3 = self._patches(mock.Mock(side_effect=RuntimeError("boom")))
         with p1, p2, p3:
@@ -103,6 +120,13 @@ class GenerateAnimationAssetTest(unittest.TestCase):
         generate = mock.Mock(side_effect=[b"first", RuntimeError("quota")])
         self.assertFalse(self._run(generate))
         self.assertFalse(self.tracker.is_completed("CHR-A01"))
+        self.assertEqual(self.tracker.get_fail_count("CHR-A01"), 1)
+
+    def test_first_frame_failure_stops_before_second_frame(self):
+        generate = mock.Mock(side_effect=RuntimeError("quota"))
+        self.assertFalse(self._run(generate))
+        self.assertEqual(generate.call_count, 1)
+        self.assertFalse(os.path.exists(self._frame_path(ANIM, "frame2")))
         self.assertEqual(self.tracker.get_fail_count("CHR-A01"), 1)
 
     def test_skips_animation_that_exceeded_max_retries(self):
