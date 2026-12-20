@@ -268,6 +268,15 @@ class ParsedAssetsFileTests(unittest.TestCase):
                 f.write("## Section 1: Notes\nJust prose, no assets here.\n")
             self.assertEqual(parse_md_file(path), [])
 
+    def test_save_overwrites_earlier_file(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "parsed.json")
+            save_parsed_assets([{"id": "old"}], path)
+            save_parsed_assets([{"id": "new"}], path)
+            self.assertEqual(load_parsed_assets(path), [{"id": "new"}])
+
     def test_save_then_load_round_trips_non_ascii_text(self):
         import tempfile
 
