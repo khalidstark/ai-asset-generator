@@ -68,5 +68,21 @@ class MainCliTest(unittest.TestCase):
         parse.assert_called_once_with(force=False)
 
 
+class LoadGeneratorsTest(unittest.TestCase):
+    def test_generate_image_forwards_to_loaded_module(self):
+        fake = mock.Mock()
+        fake.generate_image.return_value = b"img"
+        with mock.patch.object(main, "_gemini", fake):
+            result = main.generate_image("prompt", size=(1, 2))
+        self.assertEqual(result, b"img")
+        fake.generate_image.assert_called_once_with("prompt", size=(1, 2))
+
+    def test_parse_resolution_forwards_to_loaded_module(self):
+        fake = mock.Mock()
+        fake.parse_resolution.return_value = (800, 600)
+        with mock.patch.object(main, "_gemini", fake):
+            self.assertEqual(main.parse_resolution("800x600"), (800, 600))
+
+
 if __name__ == "__main__":
     unittest.main()
