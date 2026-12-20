@@ -89,6 +89,19 @@ class GenerateAnimationTest(unittest.TestCase):
             self._run(op)
         self.assertIn("content blocked", str(ctx.exception))
 
+    def test_long_prompt_is_cut_and_duration_is_clamped(self):
+        video = mock.Mock()
+        video.save.side_effect = lambda path: open(path, "wb").write(b"x")
+        resp = types.SimpleNamespace(generated_videos=[types.SimpleNamespace(video=video)])
+        client = mock.Mock()
+        client.models.generate_videos.return_value = _operation(resp)
+        fake_types = mock.MagicMock()
+        with mock.patch.object(veo, "get_client", return_value=client), \
+                mock.patch.object(veo, "types", fake_types):
+            veo.generate_animation(b"first", b"last", "m" * 3000, "20")
+        self.assertEqual(len(client.models.generate_videos.call_args.kwargs["prompt"]), 2500)
+        self.assertEqual(fake_types.GenerateVideosConfig.call_args.kwargs["duration_seconds"], 8)
+
     def test_timeout_when_operation_never_finishes(self):
         client = mock.Mock()
         client.models.generate_videos.return_value = _operation(None, done=False)
