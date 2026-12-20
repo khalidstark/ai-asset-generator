@@ -193,6 +193,20 @@ class ParseMdFileTests(unittest.TestCase):
                 f.write(text)
             return parse_md_file(path)
 
+    def test_animation_block_is_merged_into_existing_asset(self):
+        text = "\n".join([
+            "## Section 1: Character Art",
+            "**CHR-A01** | Kling | 256x256 | GIF Animation",
+            "**FIRST FRAME:** `start`",
+            "**LAST FRAME:** `end`",
+        ])
+        assets = self._parse(text)
+        self.assertEqual(len(assets), 1)
+        self.assertEqual(assets[0]["id"], "CHR-A01")
+        self.assertEqual(assets[0]["type"], "animation")
+        self.assertEqual(assets[0]["first_frame_prompt"], "start")
+        self.assertEqual(assets[0]["last_frame_prompt"], "end")
+
     def test_duplicate_ids_are_kept_once(self):
         assets = self._parse(SAMPLE + "\n" + SAMPLE)
         ids = [a["id"] for a in assets]
