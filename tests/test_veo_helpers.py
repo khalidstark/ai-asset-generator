@@ -114,6 +114,13 @@ class GenerateAnimationTest(unittest.TestCase):
 
 
 class GetClientTest(unittest.TestCase):
+    def test_placeholder_key_raises_helpful_error(self):
+        with mock.patch.object(veo, "_client", None), \
+                mock.patch.object(veo, "GEMINI_API_KEY", "YOUR_GEMINI_API_KEY_HERE"):
+            with self.assertRaises(ValueError) as ctx:
+                veo.get_client()
+        self.assertIn("GEMINI_API_KEY", str(ctx.exception))
+
     def test_client_is_created_once_and_reused(self):
         fake_genai = mock.Mock()
         with mock.patch.object(veo, "_client", None), \

@@ -21,8 +21,14 @@ MAX_WAIT = 600           # max seconds to wait (video gen can take a few min)
 
 
 def get_client() -> genai.Client:
+    """Lazy-init the Gemini client (Veo uses the same API key)."""
     global _client
     if _client is None:
+        if GEMINI_API_KEY == "YOUR_GEMINI_API_KEY_HERE":
+            raise ValueError(
+                "Gemini API key not set! Edit config.py or set GEMINI_API_KEY env var.\n"
+                "Get your free key at: https://aistudio.google.com"
+            )
         _client = genai.Client(api_key=GEMINI_API_KEY)
     return _client
 
