@@ -71,7 +71,7 @@ export KLING_ACCESS_KEY="your_real_key"
 export KLING_SECRET_KEY="your_real_key"
 ```
 
-…or copy `.env.example` to `.env` and load it however you prefer (e.g. `source .env`). `config.py` reads from environment variables first and falls back to safe placeholders, so you never need to paste a real key into source.
+…or copy `.env.example` to `.env` and load it into your environment before running (e.g. `set -a; source .env; set +a`, since the file has plain `KEY=value` lines without `export`; the scripts do not read `.env` themselves). `config.py` reads from environment variables first and falls back to safe placeholders, so you never need to paste a real key into source.
 
 ### 4. Provide an asset guide
 
