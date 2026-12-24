@@ -39,6 +39,9 @@ def generate_image(
     Generate an image using Gemini 2.5 Flash Image.
     Handles rate limiting with automatic retry.
     Returns raw image bytes (PNG).
+
+    width and height are accepted so callers can pass an asset's resolution,
+    but they are not sent to the model: the API returns its own default size.
     """
     client = get_client()
 
