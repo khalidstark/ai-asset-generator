@@ -75,6 +75,24 @@ class RunGenerationCountsTest(unittest.TestCase):
         sleep.assert_called_once_with(main.config.RETRY_DELAY_SECONDS)
 
 
+    def test_summary_suggests_retry_only_when_something_failed(self):
+        assets = [{"id": "A1", "type": "static"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            tracker.mark_failed("A1", "boom", 1)
+            with mock.patch.object(main, "generate_static_asset", return_value=False), \
+                    mock.patch.object(main.time, "sleep"), \
+                    self.assertLogs("asset_generator", level=logging.INFO) as logs:
+                main.run_generation(assets, tracker)
+            self.assertIn("python main.py --retry-failed", "\n".join(logs.output))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            tracker.mark_completed("A1", "a1.png")
+            with self.assertLogs("asset_generator", level=logging.INFO) as logs:
+                main.run_generation(assets, tracker)
+            self.assertNotIn("--retry-failed", "\n".join(logs.output))
+
     def test_successful_static_asset_waits_gemini_delay(self):
         assets = [{"id": "A1", "type": "static"}]
         with tempfile.TemporaryDirectory() as tmp:
