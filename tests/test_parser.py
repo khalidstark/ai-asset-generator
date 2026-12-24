@@ -261,6 +261,30 @@ class ParseMdFileTests(unittest.TestCase):
         self.assertEqual(second["prompt"], "second")
         self.assertEqual(second["negative"], "blurry")
 
+    def test_frame_prompts_in_asset_block_make_it_an_animation(self):
+        text = (
+            "## Section 6\n"
+            "**ANI-01** | Kling AI | 64x64 | GIF\n"
+            "**FIRST FRAME:** `door closed`\n"
+            "**LAST FRAME:** `door open`\n"
+            "**MOTION NOTES:** swings wide\n"
+            "**Duration:** 3s\n"
+        )
+        asset = self._parse(text)[0]
+        self.assertEqual(asset["type"], "animation")
+        self.assertEqual(asset["first_frame_prompt"], "door closed")
+        self.assertEqual(asset["last_frame_prompt"], "door open")
+        self.assertEqual(asset["motion_notes"], "swings wide")
+        self.assertEqual(asset["duration"], "3s")
+
+    def test_reference_image_prompt_fills_prompt(self):
+        text = (
+            "## Section 7\n"
+            "**BRD-T05** | Gemini | 64x64 | PNG-32\n"
+            "**REFERENCE IMAGE PROMPT:** `glowing tile`\n"
+        )
+        self.assertEqual(self._parse(text)[0]["prompt"], "glowing tile")
+
     def test_programmatic_asset_with_prompt_is_kept(self):
         text = (
             "## Section 2\n"
