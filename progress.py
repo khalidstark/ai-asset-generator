@@ -15,7 +15,12 @@ class ProgressTracker:
         if os.path.exists(self.progress_file):
             try:
                 with open(self.progress_file, "r") as f:
-                    return json.load(f)
+                    data = json.load(f)
+                # A valid JSON file may still lack a section (e.g. "{}").
+                if isinstance(data, dict):
+                    data.setdefault("completed", {})
+                    data.setdefault("failed", {})
+                    return data
             except json.JSONDecodeError:
                 # Keep the unreadable file for inspection and start fresh
                 # instead of crashing every run.
