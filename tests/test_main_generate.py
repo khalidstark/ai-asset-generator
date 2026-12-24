@@ -134,6 +134,18 @@ class GenerateAnimationAssetTest(unittest.TestCase):
         prompts = [c.kwargs["prompt"] for c in generate.call_args_list]
         self.assertEqual(prompts, ["start pose", "end pose"])
 
+    def test_both_frames_use_negative_prompt_size_and_a_pause_between(self):
+        generate = mock.Mock(side_effect=[b"first", b"last"])
+        with mock.patch.object(main, "parse_resolution", return_value=(512, 256)), \
+             mock.patch.object(main, "generate_image", generate), \
+             mock.patch.object(main, "get_frame_path", self._frame_path), \
+             mock.patch.object(main.time, "sleep") as sleep:
+            self.assertTrue(main.generate_animation_asset(ANIM, self.tracker))
+        for call in generate.call_args_list:
+            self.assertEqual(call.kwargs["negative_prompt"], "blur")
+            self.assertEqual((call.kwargs["width"], call.kwargs["height"]), (512, 256))
+        sleep.assert_called_once_with(config.GEMINI_DELAY_SECONDS)
+
     def test_second_frame_failure_marks_asset_failed(self):
         generate = mock.Mock(side_effect=[b"first", RuntimeError("quota")])
         self.assertFalse(self._run(generate))
