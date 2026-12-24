@@ -132,6 +132,15 @@ class GenerateAnimationAssetTest(unittest.TestCase):
         self.assertFalse(self.tracker.is_completed("CHR-A01"))
         self.assertEqual(self.tracker.get_fail_count("CHR-A01"), 1)
 
+    def test_bad_resolution_fails_the_animation_without_raising(self):
+        generate = mock.Mock(return_value=b"x")
+        with mock.patch.object(
+            main, "parse_resolution", side_effect=ValueError("bad resolution")
+        ), mock.patch.object(main, "generate_image", generate):
+            self.assertFalse(main.generate_animation_asset(ANIM, self.tracker))
+        generate.assert_not_called()
+        self.assertTrue(self.tracker.is_failed("CHR-A01"))
+
     def test_first_frame_failure_stops_before_second_frame(self):
         generate = mock.Mock(side_effect=RuntimeError("quota"))
         self.assertFalse(self._run(generate))
