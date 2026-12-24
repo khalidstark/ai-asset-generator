@@ -93,10 +93,11 @@ def generate_static_asset(asset: dict, tracker: ProgressTracker) -> bool:
         return False
 
     attempt = tracker.get_fail_count(asset_id) + 1
-    width, height = parse_resolution(asset["resolution"])
-    save_path = get_save_path(asset)
 
     try:
+        # Inside the try so a malformed resolution fails this asset only.
+        width, height = parse_resolution(asset["resolution"])
+        save_path = get_save_path(asset)
         log.info(f"  Generating {asset_id} ({asset['resolution']})...")
         image_bytes = generate_image(
             prompt=asset["prompt"],
@@ -127,9 +128,11 @@ def generate_animation_asset(asset: dict, tracker: ProgressTracker) -> bool:
         return False
 
     attempt = tracker.get_fail_count(asset_id) + 1
-    width, height = parse_resolution(asset["resolution"])
 
     try:
+        # Inside the try so a malformed resolution fails this asset only.
+        width, height = parse_resolution(asset["resolution"])
+
         # Step 1: Generate first frame
         frame1_path = get_frame_path(asset, "frame1")
         log.info(f"  Generating {asset_id} frame 1...")

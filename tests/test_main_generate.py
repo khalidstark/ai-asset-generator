@@ -60,6 +60,16 @@ class GenerateStaticAssetTest(unittest.TestCase):
         self.assertTrue(self.tracker.is_failed("CHR-P01"))
         self.assertEqual(self.tracker.get_fail_count("CHR-P01"), 2)
 
+    def test_bad_resolution_fails_the_asset_without_raising(self):
+        generate = mock.Mock(return_value=b"x")
+        p1, p2, p3 = self._patches(generate)
+        with p1, p2, p3, mock.patch.object(
+            main, "parse_resolution", side_effect=ValueError("bad resolution")
+        ):
+            self.assertFalse(main.generate_static_asset(ASSET, self.tracker))
+        generate.assert_not_called()
+        self.assertTrue(self.tracker.is_failed("CHR-P01"))
+
     def test_skips_asset_that_exceeded_max_retries(self):
         self.tracker.mark_failed("CHR-P01", "boom", config.MAX_RETRIES)
         generate = mock.Mock(return_value=b"x")
