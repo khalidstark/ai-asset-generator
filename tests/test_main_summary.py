@@ -65,6 +65,24 @@ class RunGenerationCountsTest(unittest.TestCase):
         static.assert_not_called()
         self.assertEqual([c.args[0]["id"] for c in anim.call_args_list], ["N1"])
 
+    def test_without_filters_static_images_run_before_animations(self):
+        assets = [
+            {"id": "N1", "type": "animation"},
+            {"id": "A1", "type": "static"},
+        ]
+        order = []
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            with mock.patch.object(
+                    main, "generate_static_asset",
+                    side_effect=lambda a, t: order.append(a["id"]) or True), \
+                    mock.patch.object(
+                        main, "generate_animation_asset",
+                        side_effect=lambda a, t: order.append(a["id"]) or True), \
+                    mock.patch.object(main.time, "sleep"):
+                main.run_generation(assets, tracker)
+        self.assertEqual(order, ["A1", "N1"])
+
     def test_failed_asset_waits_retry_delay_instead_of_normal_delay(self):
         assets = [{"id": "A1", "type": "static"}]
         with tempfile.TemporaryDirectory() as tmp:
