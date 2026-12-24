@@ -78,6 +78,14 @@ class GenerateStaticAssetTest(unittest.TestCase):
             self.assertFalse(main.generate_static_asset(ASSET, self.tracker))
         generate.assert_not_called()
 
+    def test_asset_one_failure_short_of_the_limit_is_still_attempted(self):
+        self.tracker.mark_failed("CHR-P01", "boom", config.MAX_RETRIES - 1)
+        p1, p2, p3 = self._patches(mock.Mock(return_value=b"x"))
+        with p1, p2, p3:
+            self.assertTrue(main.generate_static_asset(ASSET, self.tracker))
+        self.assertTrue(self.tracker.is_completed("CHR-P01"))
+        self.assertFalse(self.tracker.is_failed("CHR-P01"))
+
     def test_completed_asset_is_not_regenerated(self):
         self.tracker.mark_completed("CHR-P01", "done.png")
         generate = mock.Mock()
