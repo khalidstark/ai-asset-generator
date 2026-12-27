@@ -121,6 +121,15 @@ class PollTaskTest(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 poll_with(*[{"code": 0, "data": {"task_status": "processing"}}] * 2)
 
+    def test_http_error_while_polling_is_raised(self):
+        bad = mock.Mock()
+        bad.raise_for_status.side_effect = RuntimeError("HTTP 502")
+        with mock.patch.object(kling.requests, "get", return_value=bad, create=True), \
+                mock.patch.object(kling, "_headers", return_value={}), \
+                mock.patch.object(kling.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 502"):
+                kling._poll_task("task-1")
+
 
 class GenerateAnimationTest(unittest.TestCase):
     def run_generate(self, post_payload, **kwargs):
@@ -175,6 +184,20 @@ class GenerateAnimationTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
                 kling.generate_animation(b"f", b"l", "spin")
         poll.assert_not_called()
+
+    def test_video_download_error_is_raised(self):
+        post = mock.Mock(return_value=mock.Mock(
+            status_code=200,
+            json=mock.Mock(return_value={"code": 0, "data": {"task_id": "t1"}})))
+        bad = mock.Mock()
+        bad.raise_for_status.side_effect = RuntimeError("HTTP 404")
+        with mock.patch.object(kling, "_check_keys"), \
+                mock.patch.object(kling, "_headers", return_value={}), \
+                mock.patch.object(kling, "_poll_task", return_value="https://x/v.mp4"), \
+                mock.patch.object(kling.requests, "post", post, create=True), \
+                mock.patch.object(kling.requests, "get", return_value=bad, create=True):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
+                kling.generate_animation(b"f", b"l", "spin")
 
 
 if __name__ == "__main__":
