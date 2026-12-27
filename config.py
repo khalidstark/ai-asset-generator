@@ -24,7 +24,7 @@ PARSED_ASSETS_FILE = os.path.join(BASE_DIR, "parsed_assets.json")
 
 # ─── Rate Limiting ──────────────────────────────────────────
 GEMINI_DELAY_SECONDS = 5       # Delay between Gemini API calls (free tier: ~15/min)
-KLING_DELAY_SECONDS = 10       # Delay between Kling API calls
+KLING_DELAY_SECONDS = 10       # Pause main.py takes after each finished animation asset
 KLING_POLL_INTERVAL = 5        # Seconds between polling for Kling task completion
 KLING_MAX_WAIT = 300           # Max seconds to wait for a Kling video task
 
