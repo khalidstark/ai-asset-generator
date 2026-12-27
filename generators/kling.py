@@ -19,7 +19,10 @@ KLING_API_BASE = "https://api.klingai.com"
 
 
 def _check_keys():
-    if KLING_ACCESS_KEY == "YOUR_KLING_ACCESS_KEY_HERE":
+    if (
+        KLING_ACCESS_KEY == "YOUR_KLING_ACCESS_KEY_HERE"
+        or KLING_SECRET_KEY == "YOUR_KLING_SECRET_KEY_HERE"
+    ):
         raise ValueError(
             "Kling AI API keys not set! Edit config.py or set env vars.\n"
             "Get your keys at: https://klingai.com"

@@ -50,8 +50,15 @@ class CheckKeysTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 kling._check_keys()
 
-    def test_real_key_is_accepted(self):
-        with mock.patch.object(kling, "KLING_ACCESS_KEY", "abc123"):
+    def test_placeholder_secret_key_is_rejected(self):
+        with mock.patch.object(kling, "KLING_ACCESS_KEY", "abc123"), \
+                mock.patch.object(kling, "KLING_SECRET_KEY", "YOUR_KLING_SECRET_KEY_HERE"):
+            with self.assertRaises(ValueError):
+                kling._check_keys()
+
+    def test_real_keys_are_accepted(self):
+        with mock.patch.object(kling, "KLING_ACCESS_KEY", "abc123"), \
+                mock.patch.object(kling, "KLING_SECRET_KEY", "secret456"):
             kling._check_keys()
 
 
