@@ -306,6 +306,18 @@ class ParsedAssetsFileTests(unittest.TestCase):
                 f.write("## Section 1: Notes\nJust prose, no assets here.\n")
             self.assertEqual(parse_md_file(path), [])
 
+    def test_guide_with_windows_line_endings_parses_the_same(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "guide.md")
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(SAMPLE.replace("\n", "\r\n"))
+            assets = parse_md_file(path)
+        self.assertEqual([a["id"] for a in assets], ["CHR-P01", "CHR-P02"])
+        self.assertEqual(assets[0]["prompt"], "a friendly monster portrait")
+        self.assertEqual(assets[0]["notes"], "keep it simple")
+
     def test_save_overwrites_earlier_file(self):
         import tempfile
 
