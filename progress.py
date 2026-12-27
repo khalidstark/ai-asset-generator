@@ -22,11 +22,13 @@ class ProgressTracker:
                     data.setdefault("failed", {})
                     return data
             except json.JSONDecodeError:
-                # Keep the unreadable file for inspection and start fresh
-                # instead of crashing every run.
-                backup = self.progress_file + ".corrupt"
-                os.replace(self.progress_file, backup)
-                print(f"Progress file was unreadable; moved to {backup}")
+                pass
+            # Valid JSON of the wrong shape (e.g. a list) is as unusable as
+            # broken JSON. Keep the file for inspection and start fresh
+            # instead of crashing every run or silently overwriting it.
+            backup = self.progress_file + ".corrupt"
+            os.replace(self.progress_file, backup)
+            print(f"Progress file was unreadable; moved to {backup}")
         return {
             "completed": {},
             "failed": {},
