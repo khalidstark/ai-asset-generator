@@ -129,7 +129,7 @@ Runs are **resumable** — if the process is killed mid-batch, `progress.json` r
 python -m pytest
 ```
 
-The tests cover the parser, folder mapping, progress tracking and the generator helpers; none of them call a real API.
+The tests cover the parser, folder mapping, file saving, progress tracking, the `main.py` CLI and generation loop, and the generator helpers; none of them call a real API.
 
 ## Output
 
