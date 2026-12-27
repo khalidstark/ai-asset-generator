@@ -2,7 +2,8 @@
 Google Veo 2 video generator — generates animations from first frame image + prompt.
 
 Uses the same google-genai SDK and API key as the Gemini image generator.
-Replaces Kling AI in the pipeline.
+An alternative to generators/kling.py with the same call signature;
+main.py does not run either of them.
 """
 import os
 import time
