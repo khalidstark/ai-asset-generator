@@ -47,7 +47,7 @@ def parse_md_file(md_path: str) -> list[dict]:
         i += 1
 
     # Also parse VFX reference images (different format)
-    vfx_assets = parse_vfx_blocks(content, current_section)
+    vfx_assets = parse_vfx_blocks(content)
     assets.extend(vfx_assets)
 
     # Also parse animation blocks (FIRST FRAME / LAST FRAME pattern)
@@ -198,7 +198,7 @@ def extract_backtick_content(lines: list[str], start_line: int) -> str:
     return ""
 
 
-def parse_vfx_blocks(content: str, section: str) -> list[dict]:
+def parse_vfx_blocks(content: str) -> list[dict]:
     """Parse VFX blocks which have a different format (VFX-XX with reference prompts)."""
     assets = []
     lines = content.split("\n")

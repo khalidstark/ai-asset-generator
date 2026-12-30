@@ -95,14 +95,14 @@ class ParseVfxBlocksTest(unittest.TestCase):
             "**REFERENCE IMAGE PROMPT (Laugher):** `yellow sparks`",
             "**NEGATIVE:** `text`",
         ])
-        assets = parse_vfx_blocks(content, "")
+        assets = parse_vfx_blocks(content)
         self.assertEqual([a["id"] for a in assets], ["VFX-01-SCARER", "VFX-01-LAUGHER"])
         self.assertEqual(assets[1]["prompt"], "yellow sparks")
         self.assertEqual(assets[0]["negative"], "text")
 
     def test_single_prompt_keeps_plain_id(self):
         content = "**VFX-02** | Gemini | PNG | PNG\n**REFERENCE IMAGE PROMPT:** `smoke`"
-        assets = parse_vfx_blocks(content, "")
+        assets = parse_vfx_blocks(content)
         self.assertEqual([a["id"] for a in assets], ["VFX-02"])
 
     def test_block_stops_at_next_vfx_asset(self):
@@ -114,7 +114,7 @@ class ParseVfxBlocksTest(unittest.TestCase):
             "**NEGATIVE:** `text`",
             "**REFERENCE IMAGE PROMPT:** `second`",
         ])
-        assets = parse_vfx_blocks(content, "")
+        assets = parse_vfx_blocks(content)
         self.assertEqual([x["id"] for x in assets], ["VFX-04", "VFX-05"])
         self.assertEqual(assets[0]["prompt"], "first")
         self.assertEqual(assets[0]["negative"], "")
@@ -128,7 +128,7 @@ class ParseVfxBlocksTest(unittest.TestCase):
             "**Visual Description:** puff of smoke\n"
             "**REFERENCE IMAGE PROMPT:** `smoke`\n"
         )
-        asset = parse_vfx_blocks(content, "")[0]
+        asset = parse_vfx_blocks(content)[0]
         self.assertEqual(asset["subject"], "puff of smoke")
         self.assertEqual(asset["resolution"], "512x512")
         self.assertEqual(asset["notes"], "VFX reference image")
