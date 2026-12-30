@@ -90,6 +90,12 @@ class ParseResolutionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_resolution("widextall")
 
+    def test_zero_or_negative_size_raises_value_error(self):
+        for bad in ("0x512", "512x0", "-5x10"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    parse_resolution(bad)
+
 
 class GenerateImageTest(unittest.TestCase):
     def run_generate(self, side_effect, max_retries=3):

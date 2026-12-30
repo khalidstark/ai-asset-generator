@@ -114,4 +114,7 @@ def parse_resolution(resolution_str: str) -> tuple[int, int]:
     parts = resolution_str.lower().split("x")
     if len(parts) != 2:
         raise ValueError(f"Invalid resolution {resolution_str!r}, expected 'WIDTHxHEIGHT'")
-    return int(parts[0]), int(parts[1])
+    width, height = int(parts[0]), int(parts[1])
+    if width <= 0 or height <= 0:
+        raise ValueError(f"Invalid resolution {resolution_str!r}, width and height must be positive")
+    return width, height
