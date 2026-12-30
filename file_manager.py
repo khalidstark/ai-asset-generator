@@ -1,8 +1,11 @@
 """
 File manager — creates directory hierarchy and saves generated assets.
 """
+import logging
 import os
 from config import get_output_folder, OUTPUT_DIR
+
+log = logging.getLogger("asset_generator")
 
 
 def ensure_directory(path: str):
@@ -47,7 +50,7 @@ def create_full_hierarchy():
     ]
     for d in dirs:
         ensure_directory(os.path.join(OUTPUT_DIR, d))
-    print(f"Created directory hierarchy at {OUTPUT_DIR}")
+    log.info(f"Created directory hierarchy at {OUTPUT_DIR}")
 
 
 def get_file_extension(asset: dict) -> str:

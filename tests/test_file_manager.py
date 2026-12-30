@@ -129,6 +129,17 @@ class CreateFullHierarchyTest(unittest.TestCase):
             for sub in ("section1_characters/portraits", "section4_ui/buttons", "other"):
                 self.assertTrue(os.path.isdir(os.path.join(tmp, sub)), sub)
 
+    def test_logs_where_the_hierarchy_was_created(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original = file_manager.OUTPUT_DIR
+            try:
+                file_manager.OUTPUT_DIR = tmp
+                with self.assertLogs("asset_generator", level="INFO") as logs:
+                    create_full_hierarchy()
+            finally:
+                file_manager.OUTPUT_DIR = original
+        self.assertIn(f"Created directory hierarchy at {tmp}", logs.output[0])
+
     def test_every_folder_map_target_is_precreated(self):
         with tempfile.TemporaryDirectory() as tmp:
             original = file_manager.OUTPUT_DIR
