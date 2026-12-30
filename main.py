@@ -245,7 +245,6 @@ def run_generation(
                 time.sleep(config.RETRY_DELAY_SECONDS)
 
     # Final summary
-    summary = tracker.summary()
     log.info("\n" + "=" * 60)
     log.info("GENERATION COMPLETE")
     log.info("=" * 60)
@@ -254,10 +253,13 @@ def run_generation(
         1 for a in static_assets + anim_assets if tracker.is_completed(a["id"])
     )
     log.info(f"Completed: {completed_now}/{total}")
-    log.info(f"Failed:    {summary['failed']}")
+    failed_now = sum(
+        1 for a in static_assets + anim_assets if tracker.is_failed(a["id"])
+    )
+    log.info(f"Failed:    {failed_now}")
     log.info(f"Output:    {config.OUTPUT_DIR}")
 
-    if summary["failed"] > 0:
+    if failed_now > 0:
         log.info("\nTo retry failed assets: python main.py --retry-failed")
 
 

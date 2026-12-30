@@ -42,6 +42,21 @@ class RunGenerationCountsTest(unittest.TestCase):
                 main.run_generation(assets, tracker, single_asset="A2")
         self.assertIn("Completed: 1/1", "\n".join(logs.output))
 
+    def test_final_summary_counts_only_failures_in_this_run(self):
+        assets = [
+            {"id": "A1", "type": "static"},
+            {"id": "A2", "type": "static"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = ProgressTracker(os.path.join(tmp, "progress.json"))
+            tracker.mark_failed("A1", "boom", 3)
+            tracker.mark_completed("A2", "a2.png")
+            with self.assertLogs("asset_generator", level=logging.INFO) as logs:
+                main.run_generation(assets, tracker, single_asset="A2")
+        text = "\n".join(logs.output)
+        self.assertIn("Failed:    0", text)
+        self.assertNotIn("--retry-failed", text)
+
     def test_unknown_single_asset_logs_error_and_generates_nothing(self):
         assets = [{"id": "A1", "type": "static"}]
         with tempfile.TemporaryDirectory() as tmp:
