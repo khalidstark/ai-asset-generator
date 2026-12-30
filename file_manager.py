@@ -73,7 +73,7 @@ def get_save_path(asset: dict) -> str:
 
 
 def get_frame_path(asset: dict, frame: str) -> str:
-    """Get save path for an animation frame (first/last)."""
+    """Get save path for an animation frame; frame names it, e.g. "frame1" or "frame2"."""
     folder = get_output_folder(asset["id"])
     frames_folder = os.path.join(folder, "frames")
     ensure_directory(frames_folder)
