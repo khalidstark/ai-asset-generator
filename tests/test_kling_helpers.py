@@ -185,6 +185,18 @@ class GenerateAnimationTest(unittest.TestCase):
                 kling.generate_animation(b"f", b"l", "spin")
         poll.assert_not_called()
 
+    def test_http_error_body_is_logged_before_raising(self):
+        bad = mock.Mock(status_code=429, text="slow down")
+        bad.raise_for_status.side_effect = RuntimeError("HTTP 429")
+        with mock.patch.object(kling, "_check_keys"), \
+                mock.patch.object(kling, "_headers", return_value={}), \
+                mock.patch.object(kling.requests, "post", return_value=bad, create=True):
+            with self.assertLogs("asset_generator", level="ERROR") as logs:
+                with self.assertRaises(RuntimeError):
+                    kling.generate_animation(b"f", b"l", "spin")
+        self.assertIn("429", logs.output[0])
+        self.assertIn("slow down", logs.output[0])
+
     def test_video_download_error_is_raised(self):
         post = mock.Mock(return_value=mock.Mock(
             status_code=200,
