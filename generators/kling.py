@@ -6,6 +6,7 @@ API docs: https://docs.qingque.cn/d/home/eZQB2yS1ROmGrCEu9413Y5k0g
 """
 import time
 import base64
+import logging
 import requests
 from config import (
     KLING_ACCESS_KEY,
@@ -13,6 +14,8 @@ from config import (
     KLING_POLL_INTERVAL,
     KLING_MAX_WAIT,
 )
+
+log = logging.getLogger("asset_generator")
 
 # Kling AI API base URL
 KLING_API_BASE = "https://api.klingai.com"
@@ -97,7 +100,7 @@ def generate_animation(
         timeout=30,
     )
     if response.status_code != 200:
-        print(f"    Kling API HTTP {response.status_code}: {response.text}")
+        log.error(f"    Kling API HTTP {response.status_code}: {response.text}")
         response.raise_for_status()
     result = response.json()
 
@@ -105,7 +108,7 @@ def generate_animation(
         raise RuntimeError(f"Kling API error: {result.get('message', 'Unknown error')}")
 
     task_id = result["data"]["task_id"]
-    print(f"    Kling task created: {task_id}")
+    log.info(f"    Kling task created: {task_id}")
 
     # Poll for completion
     video_url = _poll_task(task_id)
@@ -147,6 +150,6 @@ def _poll_task(task_id: str) -> str:
             reason = task_data.get("task_status_msg", "Unknown")
             raise RuntimeError(f"Kling task failed: {reason}")
 
-        print(f"    Kling task {task_id}: {status} ({elapsed}s elapsed)")
+        log.info(f"    Kling task {task_id}: {status} ({elapsed}s elapsed)")
 
     raise TimeoutError(f"Kling task {task_id} timed out after {KLING_MAX_WAIT}s")
