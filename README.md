@@ -158,11 +158,12 @@ The Gemini free tier is roughly 15 requests per minute. `config.py` sets a 5-sec
 
 ## Tuning
 
-Everything you'll typically want to change lives in `config.py`:
+Almost everything you'll typically want to change lives in `config.py`:
 
 - `MAX_RETRIES` — how many times to retry a failed asset (default 3)
 - `GEMINI_DELAY_SECONDS` — pause between image calls (default 5)
 - `KLING_DELAY_SECONDS` — pause between animation assets in `main.py`; `KLING_POLL_INTERVAL`, `KLING_MAX_WAIT` — video generation timing in `generators/kling.py`
+- `POLL_INTERVAL`, `MAX_WAIT` in `generators/veo.py` — Veo 2 polling timing (15 s and 600 s by default); these are not in `config.py`
 - `OUTPUT_DIR` — where finished assets are written
 - `MD_FILE` — path to your asset brief
 - `FOLDER_MAP` — asset-ID-prefix → output-subfolder mapping
