@@ -249,7 +249,11 @@ def run_generation(
     log.info("\n" + "=" * 60)
     log.info("GENERATION COMPLETE")
     log.info("=" * 60)
-    log.info(f"Completed: {summary['completed']}/{total}")
+    # Count only this run's assets, so the figure can't exceed the total.
+    completed_now = sum(
+        1 for a in static_assets + anim_assets if tracker.is_completed(a["id"])
+    )
+    log.info(f"Completed: {completed_now}/{total}")
     log.info(f"Failed:    {summary['failed']}")
     log.info(f"Output:    {config.OUTPUT_DIR}")
 
