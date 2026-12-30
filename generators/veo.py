@@ -88,7 +88,7 @@ def generate_animation(
         log.info(f"    Veo 2: polling ({elapsed}s elapsed)")
 
     # Debug: log what we got back
-    log.info(f"    Veo 2: operation done. response={operation.response}, result={operation.result}")
+    log.debug(f"    Veo 2: operation done. response={operation.response}, result={operation.result}")
 
     # Check for errors — response can be None if content was filtered
     resp = operation.response or operation.result
