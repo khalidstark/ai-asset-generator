@@ -50,6 +50,13 @@ class ProgressTrackerTest(unittest.TestCase):
         self.assertEqual(tracker.summary()["completed"], 0)
         self.assertTrue(os.path.exists(self.path + ".corrupt"))
 
+    def test_corrupt_progress_file_is_reported_in_the_log(self):
+        with open(self.path, "w") as f:
+            f.write("{not json")
+        with self.assertLogs("asset_generator", level="WARNING") as logs:
+            ProgressTracker(self.path)
+        self.assertIn(self.path + ".corrupt", logs.output[0])
+
     def test_non_object_progress_file_is_set_aside(self):
         with open(self.path, "w") as f:
             json.dump([1, 2], f)

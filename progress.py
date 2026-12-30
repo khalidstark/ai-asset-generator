@@ -2,8 +2,11 @@
 Progress tracker — saves state to JSON so generation can resume after interruption.
 """
 import json
+import logging
 import os
 from datetime import datetime
+
+log = logging.getLogger("asset_generator")
 
 
 class ProgressTracker:
@@ -28,7 +31,7 @@ class ProgressTracker:
             # instead of crashing every run or silently overwriting it.
             backup = self.progress_file + ".corrupt"
             os.replace(self.progress_file, backup)
-            print(f"Progress file was unreadable; moved to {backup}")
+            log.warning(f"Progress file was unreadable; moved to {backup}")
         return {
             "completed": {},
             "failed": {},
