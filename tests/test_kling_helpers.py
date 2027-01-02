@@ -156,6 +156,10 @@ class GenerateAnimationTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no credit"):
             self.run_generate({"code": 1102, "message": "no credit"})
 
+    def test_response_without_task_id_raises_clear_error(self):
+        with self.assertRaisesRegex(RuntimeError, "task id"):
+            self.run_generate({"code": 0, "data": {}})
+
     def test_duration_argument_is_ignored_and_five_seconds_requested(self):
         _, post, _ = self.run_generate(
             {"code": 0, "data": {"task_id": "t1"}}, duration="10")

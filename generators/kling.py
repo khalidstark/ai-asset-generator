@@ -107,7 +107,9 @@ def generate_animation(
     if result.get("code") != 0:
         raise RuntimeError(f"Kling API error: {result.get('message', 'Unknown error')}")
 
-    task_id = result["data"]["task_id"]
+    task_id = (result.get("data") or {}).get("task_id")
+    if not task_id:
+        raise RuntimeError("Kling API response did not include a task id")
     log.info(f"    Kling task created: {task_id}")
 
     # Poll for completion
