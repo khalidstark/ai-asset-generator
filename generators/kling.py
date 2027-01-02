@@ -145,7 +145,7 @@ def _poll_task(task_id: str) -> str:
         status = task_data.get("task_status", "")
 
         if status == "succeed":
-            videos = task_data.get("task_result", {}).get("videos", [])
+            videos = (task_data.get("task_result") or {}).get("videos") or []
             if videos:
                 return videos[0]["url"]
             raise RuntimeError("Task succeeded but no video URL in response")
