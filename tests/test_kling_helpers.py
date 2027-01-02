@@ -101,6 +101,10 @@ class PollTaskTest(unittest.TestCase):
         )
         self.assertEqual(url, "https://example.com/v.mp4")
 
+    def test_poll_response_without_data_raises(self):
+        with self.assertRaisesRegex(RuntimeError, "no data"):
+            poll_with({"code": 0})
+
     def test_failed_task_raises_with_reason(self):
         with self.assertRaisesRegex(RuntimeError, "bad prompt"):
             poll_with({"code": 0, "data": {

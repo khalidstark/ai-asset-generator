@@ -139,7 +139,9 @@ def _poll_task(task_id: str) -> str:
         if result.get("code") != 0:
             raise RuntimeError(f"Kling poll error: {result.get('message')}")
 
-        task_data = result["data"]
+        task_data = result.get("data")
+        if not isinstance(task_data, dict):
+            raise RuntimeError(f"Kling poll response for task {task_id} had no data")
         status = task_data.get("task_status", "")
 
         if status == "succeed":
