@@ -115,6 +115,11 @@ class PollTaskTest(unittest.TestCase):
             poll_with({"code": 0, "data": {
                 "task_status": "succeed", "task_result": {"videos": []}}})
 
+    def test_success_with_video_missing_url_raises_clear_error(self):
+        with self.assertRaisesRegex(RuntimeError, "no video URL"):
+            poll_with({"code": 0, "data": {
+                "task_status": "succeed", "task_result": {"videos": [{}]}}})
+
     def test_success_with_null_task_result_raises_clear_error(self):
         with self.assertRaisesRegex(RuntimeError, "no video URL"):
             poll_with({"code": 0, "data": {
